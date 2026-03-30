@@ -1,0 +1,808 @@
+import marimo
+
+__generated_with = "0.20.4"
+app = marimo.App()
+
+
+@app.cell
+def _():
+    import marimo as mo
+
+    return (mo,)
+
+
+@app.cell
+def _header(mo):
+    mo.md(
+        r"""
+    # risk-qae: Quantum Risk Estimation
+
+    This notebook estimates financial risk measures — **Mean**, **Value at Risk (VaR)**,
+    and **Tail Value at Risk (TVaR)** — from a 1D loss distribution using a
+    quantum-classical hybrid pipeline.
+
+    ## Method
+
+    The core algorithm is **Quantum Amplitude Estimation (QAE)** combined with
+    **Maximum Likelihood Estimation (MLE)**. The loss distribution is first discretized
+    into a PMF over $2^n$ uniform bins, which is then loaded into a quantum state
+    preparation circuit $A$. Grover-style amplitude amplification is applied at
+    increasing powers $k = 0, 1, 2, 4, 8, \ldots$, and the resulting measurement
+    counts are fit via MLE to recover the target amplitude — and from it, the risk
+    measure — with far fewer shots than naive Monte Carlo would require.
+
+    ## Input
+
+    The notebook expects a **1D array of loss samples** (positive, right-tailed).
+    From these, it builds a discretized probability distribution over which all
+    quantum circuits are constructed. You can provide your own data via file upload,
+    or select one of the built-in prototype distributions:
+
+    - **Synthetic Gamma** — a standard right-tailed loss model _(more options coming soon)_
+    - **Synthetic Mixture** — a stress-test distribution with a rare extreme-loss component _(more options coming soon)_
+
+    ## Execution Modes
+
+    - **Single run** — estimates Mean, VaR, and TVaR once under the configured shot
+      budget and reports results alongside classical benchmarks on the discretized
+      distribution.
+    - **Iterative run** — repeats the estimation across multiple seeds, exposing the
+      shot-noise variability inherent to this stochastic method. Results are summarized
+      with **median and IQR bands** for each risk measure, giving a calibrated picture
+      of estimation stability under the chosen budget.
+
+    ---
+    """
+    )
+    return
+
+
+@app.cell
+def _section_data(mo):
+    mo.md(
+        """
+    ## Data Source
+    """
+    )
+    return
+
+
+@app.cell
+def _data_source_controls(mo):
+    data_mode = mo.ui.dropdown(
+        label="Input mode",
+        options=["Synthetic (Gamma)", "Synthetic (Mixture)", "Upload .npy / .csv"],
+        value="Synthetic (Gamma)",
+    )
+    file_upload = mo.ui.file(
+        label="Upload loss file (.npy or .csv)",
+        filetypes=[".npy", ".csv"],
+    )
+    csv_column = mo.ui.text(
+        label="CSV column name",
+        value="loss",
+        placeholder="loss",
+    )
+    n_samples_synth = mo.ui.slider(
+        label="Synthetic sample count",
+        start=5_000,
+        stop=200_000,
+        step=5_000,
+        value=50_000,
+        show_value=True,
+    )
+    return csv_column, data_mode, file_upload, n_samples_synth
+
+
+@app.cell
+def _data_source_ui(csv_column, data_mode, file_upload, mo, n_samples_synth):
+    if data_mode.value == "Upload .npy / .csv":
+        _controls = mo.vstack([data_mode, file_upload, csv_column])
+    else:
+        _controls = mo.vstack([data_mode, n_samples_synth])
+    mo.hstack([_controls], justify="start")
+    return
+
+
+@app.cell
+def _section_disc(mo):
+    mo.md(
+        """
+    ## Discretization
+    """
+    )
+    return
+
+
+@app.cell
+def _disc_controls(mo):
+    n_index_qubits = mo.ui.slider(
+        start=4,
+        stop=10,
+        step=1,
+        value=8,
+        show_value=True,
+        full_width=True,
+    )
+    clip_low = mo.ui.number(
+        start=0.0,
+        stop=10.0,
+        step=0.1,
+        value=0.1,
+    )
+    clip_high = mo.ui.number(
+        start=90.0,
+        stop=100.0,
+        step=0.1,
+        value=99.9,
+    )
+    return clip_high, clip_low, n_index_qubits
+
+
+@app.cell
+def _disc_ui(clip_high, clip_low, mo, n_index_qubits):
+    _n_bins = 2**n_index_qubits.value
+    mo.hstack(
+        [
+            mo.vstack(
+                [
+                    mo.md(f"**Index qubits** -> {_n_bins} bins"),
+                    n_index_qubits,
+                ]
+            ),
+            mo.vstack(
+                [
+                    mo.md("**Clip percentile -- low**"),
+                    clip_low,
+                ]
+            ),
+            mo.vstack(
+                [
+                    mo.md("**Clip percentile -- high**"),
+                    clip_high,
+                ]
+            ),
+        ],
+        gap=2,
+    )
+    return
+
+
+@app.cell
+def _section_budget(mo):
+    mo.md(
+        """
+    ## Backend & Shot Budget
+    """
+    )
+    return
+
+
+@app.cell
+def _budget_controls(mo):
+    backend_provider = mo.ui.dropdown(
+        options=["aer", "quantum_rings"],
+        value="aer",
+    )
+    total_shots = mo.ui.slider(
+        start=1_000,
+        stop=100_000,
+        step=1_000,
+        value=20_000,
+        show_value=True,
+        full_width=True,
+    )
+    shots_per_call = mo.ui.slider(
+        start=100,
+        stop=10_000,
+        step=100,
+        value=2_000,
+        show_value=True,
+        full_width=True,
+    )
+    max_circuit_calls = mo.ui.slider(
+        start=5,
+        stop=500,
+        step=5,
+        value=100,
+        show_value=True,
+        full_width=True,
+    )
+    return backend_provider, max_circuit_calls, shots_per_call, total_shots
+
+
+@app.cell
+def _budget_ui(
+    backend_provider,
+    max_circuit_calls,
+    mo,
+    shots_per_call,
+    total_shots,
+):
+    mo.hstack(
+        [
+            mo.vstack(
+                [
+                    mo.md("**Backend**"),
+                    backend_provider,
+                ]
+            ),
+            mo.vstack(
+                [
+                    mo.md("**Total shots**"),
+                    total_shots,
+                ]
+            ),
+            mo.vstack(
+                [
+                    mo.md("**Shots per circuit call**"),
+                    shots_per_call,
+                ]
+            ),
+            mo.vstack(
+                [
+                    mo.md("**Max circuit calls**"),
+                    max_circuit_calls,
+                ]
+            ),
+        ],
+        gap=2,
+    )
+    return
+
+
+@app.cell
+def _section_ae(mo):
+    mo.md(
+        """
+    ## Amplitude Estimation Method
+    """
+    )
+    return
+
+
+@app.cell
+def _ae_controls(mo):
+    ae_method = mo.ui.dropdown(
+        label="AE method",
+        options=["grover_mle", "budgeted_fixed_schedule"],
+        value="grover_mle",
+    )
+    grover_grid_size = mo.ui.slider(
+        label="Grover MLE grid size",
+        start=200,
+        stop=5_000,
+        step=200,
+        value=2_000,
+        show_value=True,
+    )
+    grover_powers_text = mo.ui.text(
+        label="Grover powers (comma-separated integers)",
+        value="0,1,2,4,8",
+        placeholder="0,1,2,4,8",
+    )
+    value_encoding_method = mo.ui.dropdown(
+        label="Value encoding",
+        options=["piecewise_prefix", "naive_table"],
+        value="piecewise_prefix",
+    )
+    n_segments = mo.ui.slider(
+        label="n_seg  (segments = 2^n_seg)",
+        start=1,
+        stop=10,
+        step=1,
+        value=4,
+        show_value=True,
+    )
+    epsilon_target_enable = mo.ui.checkbox(
+        label="Enable early stopping (epsilon_target)",
+        value=False,
+    )
+    epsilon_target_val = mo.ui.number(
+        label="epsilon_target (loss units)",
+        start=0.1,
+        stop=1_000.0,
+        step=0.1,
+        value=25.0,
+    )
+    alpha_confidence = mo.ui.number(
+        label="Confidence alpha (e.g. 0.05 -> 95% CI)",
+        start=0.01,
+        stop=0.5,
+        step=0.01,
+        value=0.05,
+    )
+    return (
+        ae_method,
+        alpha_confidence,
+        epsilon_target_enable,
+        epsilon_target_val,
+        grover_grid_size,
+        grover_powers_text,
+        n_segments,
+        value_encoding_method,
+    )
+
+
+@app.cell
+def _ae_ui(
+    ae_method,
+    alpha_confidence,
+    epsilon_target_enable,
+    epsilon_target_val,
+    grover_grid_size,
+    grover_powers_text,
+    mo,
+    n_index_qubits,
+    n_segments,
+    value_encoding_method,
+):
+    _grover_opts = (
+        mo.vstack([grover_grid_size, grover_powers_text])
+        if ae_method.value == "grover_mle"
+        else mo.md("_No extra options for this method._")
+    )
+    _early_stop = (
+        mo.hstack([epsilon_target_enable, epsilon_target_val], gap=2)
+        if epsilon_target_enable.value
+        else epsilon_target_enable
+    )
+    _actual_segments = 2**n_segments.value
+    _max_segments = 2**n_index_qubits.value
+    _segments_note = (
+        mo.callout(
+            mo.md(
+                f"**{_actual_segments} segments exceeds 2^n = {_max_segments}.** "
+                f"Reduce n_seg to {n_index_qubits.value} or lower, or increase index qubits."
+            ),
+            kind="warn",
+        )
+        if _actual_segments > _max_segments
+        else mo.md(
+            f"_Using {_actual_segments} segments · max allowed: {_max_segments} (= 2^{n_index_qubits.value})_"
+        )
+    )
+    mo.vstack(
+        [
+            mo.hstack([ae_method, alpha_confidence], gap=2),
+            _grover_opts,
+            mo.vstack(
+                [
+                    mo.hstack([value_encoding_method, n_segments], gap=2),
+                    _segments_note,
+                ]
+            ),
+            _early_stop,
+        ]
+    )
+    return
+
+
+@app.cell
+def _section_risk(mo):
+    mo.md(
+        """
+    ## Risk Measure Targets
+    """
+    )
+    return
+
+
+@app.cell
+def _risk_controls(mo):
+    alphas_text = mo.ui.text(
+        label="Alpha levels (comma-separated, e.g. 0.95,0.99)",
+        value="0.95,0.99",
+        placeholder="0.95,0.99",
+    )
+    return (alphas_text,)
+
+
+@app.cell
+def _risk_ui(alphas_text, mo):
+    mo.hstack([alphas_text], justify="start")
+    return
+
+
+@app.cell
+def _section_iter(mo):
+    mo.md(
+        """
+    ## Iteration & Sensitivity Analysis _(placeholder)_
+    """
+    )
+    return
+
+
+@app.cell
+def _iter_controls(mo):
+    seed_input = mo.ui.number(
+        label="Random seed",
+        start=0,
+        stop=99_999,
+        step=1,
+        value=42,
+    )
+    n_experiments = mo.ui.slider(
+        label="Number of experiments (for IQR plots)",
+        start=1,
+        stop=50,
+        step=1,
+        value=1,
+        show_value=True,
+    )
+    return n_experiments, seed_input
+
+
+@app.cell
+def _iter_ui(mo, n_experiments, seed_input):
+    mo.vstack(
+        [
+            mo.hstack([seed_input, n_experiments], gap=2),
+            mo.callout(
+                mo.md(
+                    "**Coming soon.** When n > 1, the experiment will be repeated with "
+                    "different seeds and IQR bands will be plotted for Mean, VaR, and TVaR."
+                ),
+                kind="info",
+            ),
+        ]
+    )
+    return
+
+
+@app.cell
+def _section_execute(mo):
+    mo.md(
+        """
+    ## Execute
+    """
+    )
+    return
+
+
+@app.cell
+def _execute_button(mo):
+    run_button = mo.ui.run_button(label="Run Estimation")
+    mo.hstack([run_button], justify="start")
+    return (run_button,)
+
+
+@app.cell
+def _assemble_config(
+    ae_method,
+    alpha_confidence,
+    alphas_text,
+    backend_provider,
+    epsilon_target_enable,
+    epsilon_target_val,
+    grover_grid_size,
+    grover_powers_text,
+    max_circuit_calls,
+    mo,
+    n_index_qubits,
+    n_segments,
+    run_button,
+    seed_input,
+    shots_per_call,
+    total_shots,
+    value_encoding_method,
+):
+    from risk_qae import RiskQAEConfig
+    from risk_qae.config import (
+        AEConfig,
+        BackendConfig,
+        BudgetConfig,
+        DiscretizationConfig,
+        ValueEncodingConfig,
+    )
+
+    mo.stop(not run_button.value)
+
+    alphas = [float(x.strip()) for x in alphas_text.value.split(",") if x.strip()]
+    assert all(0 < a < 1 for a in alphas), "alphas must be in (0, 1)"
+
+    try:
+        _gp = [int(x.strip()) for x in grover_powers_text.value.split(",") if x.strip()]
+        _grover_powers = tuple(_gp) if _gp else None
+    except Exception:
+        _grover_powers = None
+
+    _eps = float(epsilon_target_val.value) if epsilon_target_enable.value else None
+
+    cfg = RiskQAEConfig(
+        backend=BackendConfig(provider=backend_provider.value),
+        discretization=DiscretizationConfig(n_index_qubits=int(n_index_qubits.value)),
+        budget=BudgetConfig(
+            total_shots=int(total_shots.value),
+            shots_per_call=int(shots_per_call.value),
+            max_circuit_calls=int(max_circuit_calls.value),
+            seed=int(seed_input.value),
+        ),
+        value_encoding=ValueEncodingConfig(
+            method=value_encoding_method.value,
+            n_segments=2 ** int(n_segments.value),
+        ),
+        ae=AEConfig(
+            method=ae_method.value,
+            grover_mle_grid_size=int(grover_grid_size.value),
+            grover_powers=_grover_powers,
+            epsilon_target=_eps,
+            alpha_confidence=float(alpha_confidence.value),
+        ),
+    )
+    return alphas, cfg
+
+
+@app.cell
+def _load_data(
+    csv_column,
+    data_mode,
+    file_upload,
+    mo,
+    n_samples_synth,
+    run_button,
+    seed_input,
+):
+    import numpy as np
+
+    mo.stop(not run_button.value)
+
+    _rng = np.random.default_rng(int(seed_input.value))
+
+    if data_mode.value == "Synthetic (Gamma)":
+        samples = _rng.gamma(shape=2.0, scale=100.0, size=int(n_samples_synth.value))
+    elif data_mode.value == "Synthetic (Mixture)":
+        _n = int(n_samples_synth.value)
+        _u = _rng.random(_n)
+        _base = _rng.gamma(shape=2.2, scale=80.0, size=_n)
+        _extreme = _rng.lognormal(mean=7.3, sigma=0.55, size=_n)
+        samples = np.where(_u < 0.02, _extreme, _base)
+    elif data_mode.value == "Upload .npy / .csv":
+        if not file_upload.value:
+            raise ValueError("Please upload a .npy or .csv file before running.")
+        _f = file_upload.value[0]
+        _fname = _f.name
+        _bytes = _f.contents
+        if _fname.endswith(".npy"):
+            import io as _io
+
+            samples = np.load(_io.BytesIO(_bytes))
+        elif _fname.endswith(".csv"):
+            import csv as _csv, io as _io
+
+            _reader = _csv.DictReader(_io.StringIO(_bytes.decode("utf-8")))
+            _col = csv_column.value
+            samples = np.array(
+                [float(r[_col]) for r in _reader if r.get(_col, "").strip()],
+                dtype=float,
+            )
+        else:
+            raise ValueError(f"Unsupported file type: {_fname}")
+    else:
+        raise ValueError(f"Unknown data mode: {data_mode.value}")
+
+    samples = samples[np.isfinite(samples)].astype(float)
+    if samples.size == 0:
+        raise ValueError("No valid samples after filtering.")
+    return (samples,)
+
+
+@app.cell
+def _classical_diagnostics(alphas, cfg, mo, run_button, samples):
+    from risk_qae.discretization.histogram import discretize_samples
+    from risk_qae.metrics.classical import (
+        classical_mean,
+        classical_scaled_mean_amplitude,
+        classical_tvar,
+        classical_tvar_index_tail,
+        classical_var,
+        summarize_samples,
+    )
+
+    mo.stop(not run_button.value)
+
+    dist = discretize_samples(samples, cfg.discretization)
+    ssum = summarize_samples(samples, upper_q=0.999, xmax=float(dist.bounds[1]))
+    cmean = classical_mean(dist).mean
+    csm = classical_scaled_mean_amplitude(dist)
+
+    classical_per_alpha = {}
+    for _a in alphas:
+        classical_per_alpha[_a] = {
+            "var": classical_var(dist, _a),
+            "tvar_val": classical_tvar(dist, _a),
+            "tvar_idx": classical_tvar_index_tail(dist, _a),
+        }
+    return classical_per_alpha, cmean, csm, dist, ssum
+
+
+@app.cell
+def _quantum_estimation(alphas, cfg, mo, run_button, samples):
+    from risk_qae import estimate_risk_measures
+
+    mo.stop(not run_button.value)
+
+    with mo.status.spinner(title="Running quantum estimation..."):
+        res = estimate_risk_measures({"samples": samples}, alphas=alphas, config=cfg)
+    return (res,)
+
+
+@app.cell
+def _section_results(mo, run_button):
+    mo.stop(not run_button.value)
+    mo.md("---\n## Results")
+    return
+
+
+@app.cell
+def _display_results(alphas, classical_per_alpha, cmean, mo, res, run_button):
+    mo.stop(not run_button.value)
+
+    def _rel_err(est, ref):
+        return f"{abs(est - ref) / max(abs(ref), 1e-12):.2%}"
+
+    # One row per alpha level; mean is the same across alphas so it anchors each row
+    _rows = []
+    for _a in alphas:
+        _cp = classical_per_alpha[_a]
+        _vr = res.var[_a]
+        _tr = res.tvar[_a]
+        _warn = " ⚠" if _tr.tvar < _vr.bracket[0] else ""
+        _rows.append(
+            {
+                "α": _a,
+                "Classical Mean": f"{cmean:.4f}",
+                "Quantum Mean": f"{res.mean.mean:.4f}",
+                "Mean rel. err.": _rel_err(res.mean.mean, cmean),
+                "Classical VaR": f"{_cp['var'].var:.4f}",
+                "Quantum VaR": f"{_vr.var:.4f}",
+                "VaR rel. err.": _rel_err(_vr.var, _cp["var"].var),
+                "Classical TVaR": f"{_cp['tvar_val'].tvar:.4f}",
+                "Quantum TVaR": f"{_tr.tvar:.4f}{_warn}",
+                "TVaR rel. err.": _rel_err(_tr.tvar, _cp["tvar_val"].tvar),
+            }
+        )
+
+    mo.vstack(
+        [
+            mo.md("### Risk Measures — Quantum vs Classical"),
+            mo.ui.table(_rows),
+            mo.md(
+                f"_Shots used: {res.total_shots_used:,} · "
+                f"Circuits run: {res.total_circuits_run:,} · "
+                f"⚠ = TVaR fell below VaR bracket lower edge_"
+            ),
+        ]
+    )
+    return
+
+
+@app.cell
+def _plot_pmf(alphas, classical_per_alpha, dist, mo, run_button):
+    import matplotlib.pyplot as plt
+    import io, base64
+
+    mo.stop(not run_button.value)
+
+    _fig, _ax = plt.subplots(figsize=(10, 3))
+    _bw = (dist.bin_edges[1] - dist.bin_edges[0]) * 0.9
+    _ax.bar(
+        dist.bin_values, dist.pmf, width=_bw, color="#3b82f6", alpha=0.7, label="PMF"
+    )
+
+    _colors = ["#ef4444", "#f97316", "#eab308", "#22c55e"]
+    for _i, _a in enumerate(alphas):
+        _ax.axvline(
+            classical_per_alpha[_a]["var"].var,
+            color=_colors[_i % len(_colors)],
+            linestyle="--",
+            lw=1.5,
+            label=f"VaR({_a})",
+        )
+
+    _ax.set_xlabel("Loss")
+    _ax.set_ylabel("Probability")
+    _ax.set_title("Discretized PMF with Classical VaR Markers")
+    _ax.legend(fontsize=8)
+    _fig.tight_layout()
+
+    _buf = io.BytesIO()
+    _fig.savefig(_buf, format="png", dpi=120)
+    plt.close(_fig)
+    _b64 = base64.b64encode(_buf.getvalue()).decode()
+    mo.Html(f'<img src="data:image/png;base64,{_b64}" style="max-width:100%"/>')
+    return
+
+
+@app.cell
+def _iter_results_placeholder(mo, n_experiments, run_button):
+    mo.stop(not run_button.value)
+    mo.stop(n_experiments.value <= 1)
+    mo.vstack(
+        [
+            mo.md("---\n### Multi-Experiment IQR Plots _(placeholder)_"),
+            mo.callout(
+                mo.md(
+                    f"**{n_experiments.value} experiments** requested. "
+                    "IQR band plots for Mean, VaR, and TVaR across seeds will appear here "
+                    "once the iteration loop is implemented."
+                ),
+                kind="info",
+            ),
+        ]
+    )
+    return
+
+
+@app.cell
+def _export(
+    alphas,
+    classical_per_alpha,
+    cmean,
+    csm,
+    dist,
+    mo,
+    res,
+    run_button,
+    ssum,
+):
+    import json
+
+    mo.stop(not run_button.value)
+
+    _out = {
+        "diagnostics": {
+            "discretization": {
+                "n_bins": int(dist.pmf.size),
+                "bounds": tuple(map(float, dist.bounds)),
+            },
+            "samples_summary": {
+                "mean_raw": ssum.mean_raw,
+                "mean_winsor": ssum.mean_winsor,
+            },
+            "classical_on_discretized": {
+                "mean": cmean,
+                "a_mean": float(csm.a_mean),
+                "per_alpha": {
+                    str(_a): {
+                        "var": classical_per_alpha[_a]["var"].__dict__,
+                        "tvar_value_tail": classical_per_alpha[_a]["tvar_val"].__dict__,
+                        "tvar_index_tail": classical_per_alpha[_a]["tvar_idx"].__dict__,
+                    }
+                    for _a in alphas
+                },
+            },
+        },
+        "result": {
+            "mean": {
+                "mean": res.mean.mean,
+                "ci": res.mean.mean_ci,
+                "shots": res.mean.shots_used,
+                "circuits": res.mean.circuits_run,
+            },
+            "var": {str(_a): res.var[_a].__dict__ for _a in res.var},
+            "tvar": {str(_a): res.tvar[_a].__dict__ for _a in res.tvar},
+            "total_shots_used": res.total_shots_used,
+            "total_circuits_run": res.total_circuits_run,
+        },
+    }
+
+    _json_str = json.dumps(_out, indent=2, default=str)
+
+    mo.vstack(
+        [
+            mo.md("---\n### Export Results"),
+            mo.download(
+                data=_json_str.encode("utf-8"),
+                filename="risk_qae_result.json",
+                mimetype="application/json",
+                label="Download JSON",
+            ),
+        ]
+    )
+    return
+
+
+if __name__ == "__main__":
+    app.run()

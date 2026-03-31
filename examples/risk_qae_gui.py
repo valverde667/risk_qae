@@ -1,3 +1,12 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#     "marimo",
+#     "matplotlib==3.10.8",
+#     "numpy==2.4.4",
+# ]
+# ///
+
 import marimo
 
 __generated_with = "0.20.4"
@@ -7,8 +16,55 @@ app = marimo.App()
 @app.cell
 def _():
     import marimo as mo
+    import numpy as np
+    import matplotlib.pyplot as plt
+    import io
+    import base64
+    import json
+    import csv
+    import dataclasses
+    from risk_qae import RiskQAEConfig, estimate_risk_measures
+    from risk_qae.config import (
+        AEConfig,
+        BackendConfig,
+        BudgetConfig,
+        DiscretizationConfig,
+        ValueEncodingConfig,
+    )
+    from risk_qae.discretization.histogram import discretize_samples
+    from risk_qae.metrics.classical import (
+        classical_mean,
+        classical_scaled_mean_amplitude,
+        classical_tvar,
+        classical_tvar_index_tail,
+        classical_var,
+        summarize_samples,
+    )
 
-    return (mo,)
+    return (
+        AEConfig,
+        BackendConfig,
+        BudgetConfig,
+        DiscretizationConfig,
+        RiskQAEConfig,
+        ValueEncodingConfig,
+        base64,
+        classical_mean,
+        classical_scaled_mean_amplitude,
+        classical_tvar,
+        classical_tvar_index_tail,
+        classical_var,
+        csv,
+        dataclasses,
+        discretize_samples,
+        estimate_risk_measures,
+        io,
+        json,
+        mo,
+        np,
+        plt,
+        summarize_samples,
+    )
 
 
 @app.cell
@@ -23,8 +79,8 @@ def _header(mo):
 
     ## Method
 
-    The core algorithm is **Quantum Amplitude Estimation (QAE)** combined with
-    **Maximum Likelihood Estimation (MLE)**. The loss distribution is first discretized
+    The core algorithm is Quantum Amplitude Estimation (QAE) combined with
+    Maximum Likelihood Estimation (MLE). The loss distribution is first discretized
     into a PMF over $2^n$ uniform bins, which is then loaded into a quantum state
     preparation circuit $A$. Grover-style amplitude amplification is applied at
     increasing powers $k = 0, 1, 2, 4, 8, \ldots$, and the resulting measurement
@@ -408,7 +464,7 @@ def _risk_ui(alphas_text, mo):
 def _section_iter(mo):
     mo.md(
         """
-    ## Iteration & Sensitivity Analysis _(placeholder)_
+    ## Iteration & Sensitivity Analysis
     """
     )
     return
@@ -424,7 +480,7 @@ def _iter_controls(mo):
         value=42,
     )
     n_experiments = mo.ui.slider(
-        label="Number of experiments (for IQR plots)",
+        label="Number of experiments",
         start=1,
         stop=50,
         step=1,
@@ -439,12 +495,9 @@ def _iter_ui(mo, n_experiments, seed_input):
     mo.vstack(
         [
             mo.hstack([seed_input, n_experiments], gap=2),
-            mo.callout(
-                mo.md(
-                    "**Coming soon.** When n > 1, the experiment will be repeated with "
-                    "different seeds and IQR bands will be plotted for Mean, VaR, and TVaR."
-                ),
-                kind="info",
+            mo.md(
+                "_Set n > 1 to repeat the estimation across different seeds. "
+                "Median and IQR bands will be plotted for each risk measure._"
             ),
         ]
     )
@@ -470,6 +523,12 @@ def _execute_button(mo):
 
 @app.cell
 def _assemble_config(
+    AEConfig,
+    BackendConfig,
+    BudgetConfig,
+    DiscretizationConfig,
+    RiskQAEConfig,
+    ValueEncodingConfig,
     ae_method,
     alpha_confidence,
     alphas_text,
@@ -488,15 +547,6 @@ def _assemble_config(
     total_shots,
     value_encoding_method,
 ):
-    from risk_qae import RiskQAEConfig
-    from risk_qae.config import (
-        AEConfig,
-        BackendConfig,
-        BudgetConfig,
-        DiscretizationConfig,
-        ValueEncodingConfig,
-    )
-
     mo.stop(not run_button.value)
 
     alphas = [float(x.strip()) for x in alphas_text.value.split(",") if x.strip()]
@@ -536,16 +586,17 @@ def _assemble_config(
 
 @app.cell
 def _load_data(
+    csv,
     csv_column,
     data_mode,
     file_upload,
+    io,
     mo,
     n_samples_synth,
+    np,
     run_button,
     seed_input,
 ):
-    import numpy as np
-
     mo.stop(not run_button.value)
 
     _rng = np.random.default_rng(int(seed_input.value))
@@ -565,13 +616,9 @@ def _load_data(
         _fname = _f.name
         _bytes = _f.contents
         if _fname.endswith(".npy"):
-            import io as _io
-
-            samples = np.load(_io.BytesIO(_bytes))
+            samples = np.load(io.BytesIO(_bytes))
         elif _fname.endswith(".csv"):
-            import csv as _csv, io as _io
-
-            _reader = _csv.DictReader(_io.StringIO(_bytes.decode("utf-8")))
+            _reader = csv.DictReader(io.StringIO(_bytes.decode("utf-8")))
             _col = csv_column.value
             samples = np.array(
                 [float(r[_col]) for r in _reader if r.get(_col, "").strip()],
@@ -589,17 +636,20 @@ def _load_data(
 
 
 @app.cell
-def _classical_diagnostics(alphas, cfg, mo, run_button, samples):
-    from risk_qae.discretization.histogram import discretize_samples
-    from risk_qae.metrics.classical import (
-        classical_mean,
-        classical_scaled_mean_amplitude,
-        classical_tvar,
-        classical_tvar_index_tail,
-        classical_var,
-        summarize_samples,
-    )
-
+def _classical_diagnostics(
+    alphas,
+    cfg,
+    classical_mean,
+    classical_scaled_mean_amplitude,
+    classical_tvar,
+    classical_tvar_index_tail,
+    classical_var,
+    discretize_samples,
+    mo,
+    run_button,
+    samples,
+    summarize_samples,
+):
     mo.stop(not run_button.value)
 
     dist = discretize_samples(samples, cfg.discretization)
@@ -618,9 +668,14 @@ def _classical_diagnostics(alphas, cfg, mo, run_button, samples):
 
 
 @app.cell
-def _quantum_estimation(alphas, cfg, mo, run_button, samples):
-    from risk_qae import estimate_risk_measures
-
+def _quantum_estimation(
+    alphas,
+    cfg,
+    estimate_risk_measures,
+    mo,
+    run_button,
+    samples,
+):
     mo.stop(not run_button.value)
 
     with mo.status.spinner(title="Running quantum estimation..."):
@@ -642,7 +697,6 @@ def _display_results(alphas, classical_per_alpha, cmean, mo, res, run_button):
     def _rel_err(est, ref):
         return f"{abs(est - ref) / max(abs(ref), 1e-12):.2%}"
 
-    # One row per alpha level; mean is the same across alphas so it anchors each row
     _rows = []
     for _a in alphas:
         _cp = classical_per_alpha[_a]
@@ -679,10 +733,16 @@ def _display_results(alphas, classical_per_alpha, cmean, mo, res, run_button):
 
 
 @app.cell
-def _plot_pmf(alphas, classical_per_alpha, dist, mo, run_button):
-    import matplotlib.pyplot as plt
-    import io, base64
-
+def _plot_pmf(
+    alphas,
+    base64,
+    classical_per_alpha,
+    dist,
+    io,
+    mo,
+    plt,
+    run_button,
+):
     mo.stop(not run_button.value)
 
     _fig, _ax = plt.subplots(figsize=(10, 3))
@@ -716,19 +776,151 @@ def _plot_pmf(alphas, classical_per_alpha, dist, mo, run_button):
 
 
 @app.cell
-def _iter_results_placeholder(mo, n_experiments, run_button):
+def _run_iterations(
+    alphas,
+    cfg,
+    dataclasses,
+    estimate_risk_measures,
+    mo,
+    n_experiments,
+    np,
+    run_button,
+    samples,
+    seed_input,
+):
     mo.stop(not run_button.value)
     mo.stop(n_experiments.value <= 1)
+
+    _base_seed = int(seed_input.value)
+    _n = n_experiments.value
+
+    # Storage: for each alpha, lists of scalar estimates across runs
+    _means = []
+    _vars = {a: [] for a in alphas}
+    _tvars = {a: [] for a in alphas}
+
+    with mo.status.spinner(title=f"Running {_n} experiments..."):
+        for _i in range(_n):
+            # Derive a deterministic seed per run from the base seed
+            _seed_i = (_base_seed + _i) % (2**31)
+            _cfg_i = dataclasses.replace(
+                cfg,
+                budget=dataclasses.replace(cfg.budget, seed=_seed_i),
+            )
+            _res_i = estimate_risk_measures(
+                {"samples": samples}, alphas=alphas, config=_cfg_i
+            )
+            _means.append(_res_i.mean.mean)
+            for _a in alphas:
+                _vars[_a].append(_res_i.var[_a].var)
+                _tvars[_a].append(_res_i.tvar[_a].tvar)
+
+    iter_results = {
+        "means": np.array(_means),
+        "vars": {a: np.array(_vars[a]) for a in alphas},
+        "tvars": {a: np.array(_tvars[a]) for a in alphas},
+    }
+    return (iter_results,)
+
+
+@app.cell
+def _plot_iqr(
+    alphas,
+    base64,
+    classical_per_alpha,
+    cmean,
+    io,
+    iter_results,
+    mo,
+    n_experiments,
+    np,
+    plt,
+    run_button,
+    seed_input,
+):
+    mo.stop(not run_button.value)
+    mo.stop(n_experiments.value <= 1)
+
+    _n = n_experiments.value
+    _xs = list(range(1, _n + 1))
+    _n_alphas = len(alphas)
+
+    # Layout: row 0 = Mean (full width), row 1 = VaR per alpha, row 2 = TVaR per alpha
+    # Use GridSpec so Mean can span all columns
+    _fig = plt.figure(figsize=(5 * max(_n_alphas, 1), 12))
+    import matplotlib.gridspec as gridspec
+
+    _gs = gridspec.GridSpec(3, _n_alphas, figure=_fig, hspace=0.45, wspace=0.35)
+
+    # Mean spans the full top row
+    _ax_mean = _fig.add_subplot(_gs[0, :])
+    _var_axes = [_fig.add_subplot(_gs[1, _i]) for _i in range(_n_alphas)]
+    _tvar_axes = [_fig.add_subplot(_gs[2, _i]) for _i in range(_n_alphas)]
+
+    def _draw_panel(ax, values, ref, title):
+        # Convert to relative error: (estimate - classical) / |classical|
+        _rel = (np.asarray(values) - ref) / max(abs(ref), 1e-12)
+        _med = float(np.median(_rel))
+        _q25 = float(np.percentile(_rel, 25))
+        _q75 = float(np.percentile(_rel, 75))
+        _xticks = _xs if _n <= 20 else range(0, _n + 1, max(1, _n // 10))
+
+        ax.scatter(_xs, _rel, color="#94a3b8", s=18, zorder=3, label="Each run")
+        ax.axhline(
+            _med, color="#1d4ed8", lw=1.8, linestyle="-", label=f"Median: {_med:+.2%}"
+        )
+        ax.axhspan(
+            _q25,
+            _q75,
+            color="#bfdbfe",
+            alpha=0.55,
+            label=f"IQR [{_q25:+.2%}, {_q75:+.2%}]",
+        )
+        ax.axhline(0, color="#dc2626", lw=1.5, linestyle="--", label="Classical (0%)")
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda y, _: f"{y:+.1%}"))
+        ax.set_title(title, fontsize=10)
+        ax.set_xlabel("Run #")
+        ax.set_ylabel("Relative error")
+        ax.legend(fontsize=7, loc="best")
+        ax.set_xticks(_xticks)
+
+    # Row 0 — Mean
+    _draw_panel(_ax_mean, iter_results["means"], cmean, "Mean")
+
+    # Row 1 — VaR, one column per alpha
+    for _i, _a in enumerate(alphas):
+        _draw_panel(
+            _var_axes[_i],
+            iter_results["vars"][_a],
+            classical_per_alpha[_a]["var"].var,
+            f"VaR (α={_a})",
+        )
+
+    # Row 2 — TVaR, one column per alpha
+    for _i, _a in enumerate(alphas):
+        _draw_panel(
+            _tvar_axes[_i],
+            iter_results["tvars"][_a],
+            classical_per_alpha[_a]["tvar_val"].tvar,
+            f"TVaR (α={_a})",
+        )
+
+    _fig.suptitle(
+        f"Estimation variability across {_n} runs (base seed {int(seed_input.value)})",
+        fontsize=12,
+        y=1.01,
+    )
+
+    _buf = io.BytesIO()
+    _fig.savefig(_buf, format="png", dpi=130)
+    plt.close(_fig)
+    _b64 = base64.b64encode(_buf.getvalue()).decode()
+
     mo.vstack(
         [
-            mo.md("---\n### Multi-Experiment IQR Plots _(placeholder)_"),
-            mo.callout(
-                mo.md(
-                    f"**{n_experiments.value} experiments** requested. "
-                    "IQR band plots for Mean, VaR, and TVaR across seeds will appear here "
-                    "once the iteration loop is implemented."
-                ),
-                kind="info",
+            mo.md("---\n### Iterative Run — Median & IQR"),
+            mo.Html(
+                f'<img src="data:image/png;base64,{_b64}" style="max-width:100%"/>'
             ),
         ]
     )
@@ -742,13 +934,12 @@ def _export(
     cmean,
     csm,
     dist,
+    json,
     mo,
     res,
     run_button,
     ssum,
 ):
-    import json
-
     mo.stop(not run_button.value)
 
     _out = {

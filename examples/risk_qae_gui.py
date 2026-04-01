@@ -79,8 +79,8 @@ def _header(mo):
 
     ## Method
 
-    The core algorithm is Quantum Amplitude Estimation (QAE) combined with
-    Maximum Likelihood Estimation (MLE). The loss distribution is first discretized
+    The core algorithm is **Quantum Amplitude Estimation (QAE)** combined with
+    **Maximum Likelihood Estimation (MLE)**. The loss distribution is first discretized
     into a PMF over $2^n$ uniform bins, which is then loaded into a quantum state
     preparation circuit $A$. Grover-style amplitude amplification is applied at
     increasing powers $k = 0, 1, 2, 4, 8, \ldots$, and the resulting measurement
@@ -163,8 +163,53 @@ def _data_source_ui(csv_column, data_mode, file_upload, mo, n_samples_synth):
 @app.cell
 def _section_disc(mo):
     mo.md(
-        """
+        r"""
     ## Discretization
+
+    Before any quantum circuit can be constructed, the raw loss samples must be converted
+    into a discrete probability mass function (PMF). This is a hard requirement of the
+    quantum approach: the state preparation circuit $A$ encodes the PMF as a quantum
+    superposition $A|0\rangle = \sum_i \sqrt{p_i}\,|i\rangle$, which requires a fixed,
+    finite set of probability weights.
+
+    ### What is being discretized
+
+    The input is a 1D array of loss samples drawn from the target distribution. These are
+    binned into $N = 2^{n_q}$ uniform bins spanning a clipped range $[x_\mathrm{min}, x_\mathrm{max}]$,
+    where the bounds are set by percentile clipping to avoid letting extreme outliers
+    dominate the bin width. Any mass above $x_\mathrm{max}$ is folded into the last bin; the
+    clipping percentiles below control how aggressively this is applied.
+
+    The result is a normalized histogram (the PMF) over $N$ equally spaced loss values.
+    All quantum risk computations (mean, VaR, TVaR) operate on this discretized
+    distribution, not the original samples. A classical reference computed on the same
+    discretized PMF is used as the benchmark for relative error.
+
+    ### Index qubits and bin count
+
+    The index register uses $n_q$ qubits to address $N = 2^{n_q}$ bins. This is the primary
+    resolution control:
+
+    - More qubits → finer loss resolution → more faithful representation of the distribution
+    - Fewer qubits → coarser bins → faster circuit compilation and execution
+
+    Empirically, diminishing returns set in around $n_q = 8$ (256 bins) for typical loss
+    distributions. Going beyond $n_q = 10$ (1024 bins) significantly increases circuit
+    depth.
+
+    ### Piecewise segments and value encoding
+
+    To compute the mean and TVaR, the circuit must also encode the value of each
+    bin, not just which bin is occupied. This is done via a value-encoding sub-circuit
+    that applies a controlled rotation $R_Y(\theta_i)$ on an objective qubit, setting
+    $P(\text{objective}=1\,|\,i) = g(x_i)$ where $g(x) = (x - x_\mathrm{min})/(x_\mathrm{max} - x_\mathrm{min})$.
+
+    The piecewise prefix method approximates this with $2^{n_\text{seg}}$ segments
+    rather than one rotation per bin. It groups bins by their $m = n_\text{seg}$ most
+    significant index bits and applies a single multi-controlled rotation per group using
+    the segment's average $g$ value.
+
+    The constraint $2^{n_\text{seg}} \leq 2^{n_q}$ must hold; you cannot have more segments than bins.
     """
     )
     return
@@ -229,6 +274,35 @@ def _section_budget(mo):
     mo.md(
         """
     ## Backend & Shot Budget
+
+    ### Backend
+
+    Two backends are supported. `aer` runs circuits locally using Qiskit's
+    statevector/shot-based simulator — the right choice for development, testing,
+    and small experiments.
+
+    ### Shot budget
+
+    The total shot budget is divided across three estimation tasks: the mean, VaR,
+    and TVaR. Internally, roughly 20% is allocated to the mean and the remainder is
+    split evenly across the requested alpha levels. These allocations are fixed in
+    the current implementation.
+
+    `total_shots` sets the global cap on circuit executions across the entire run.
+    Increasing this improves estimation accuracy but scales linearly with wall-clock
+    time.
+
+    `shots_per_call` controls how many shots are submitted in a single primitive
+    call to the backend. Smaller values allow the early-stopping criterion to
+    trigger sooner (if enabled), at the cost of more round-trip overhead. For local
+    Aer simulation this overhead is negligible, but it matters on real hardware or
+    remote simulators.
+
+    `max_circuit_calls` is a hard safety limit on the number of times the circuit is
+    submitted, regardless of whether the shot budget is exhausted. For most
+    configurations this will not be the binding constraint — the shot budget will
+    run out first — but it prevents runaway execution if `shots_per_call` is set
+    very small relative to `total_shots`.
     """
     )
     return
@@ -312,6 +386,33 @@ def _section_ae(mo):
     mo.md(
         """
     ## Amplitude Estimation Method
+
+    ### AE method
+
+    Two methods are available. `budgeted_fixed_schedule` is a simple baseline that
+    directly samples the objective qubit at $k=0$ (no Grover amplification) and
+    accumulates shot counts until the budget is exhausted. It is equivalent to
+    classical Monte Carlo on the discretized distribution and is useful as a
+    reference point.
+
+    `grover_mle` is the primary method and the one that provides a quantum
+    advantage. For a circuit with $k$ Grover iterations, the probability of
+    measuring $A|1>$ on the objective qubit follows:
+
+    $$p_k(\phi) = \sin^2((2k+1)\,\phi)  \quad a = \sin^2(\phi)$$
+
+    where $a$ is the amplitude encoding the risk measure of interest. The runner
+    executes circuits at each power level in the schedule, collects noisy
+    $|1>$ counts, and then finds the value of $\phi$ that maximizes the
+    joint log-likelihood across all power levels simultaneously. Each additional
+    Grover power level contributes more information per shot than flat sampling
+    would, which is the source of the quadratic speedup over classical Monte Carlo.
+
+    ### Grover powers
+
+    The powers schedule determines which circuit depths are executed — typically
+    $k = 0, 1, 2, 4, 8, \ldots$ The $k=0$ shot is used to anchor the MLE search
+    window before h
     """
     )
     return

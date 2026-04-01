@@ -12,7 +12,7 @@ The project supports:
 - **Configurable value encoding**, including a faster **piecewise prefix** encoder (recommended)
 - **Grover-schedule / iterative AE (MLE)** execution mode with optional **early stopping** and confidence intervals
 
-> Note on “QAE”: this repository currently implements a **QFT-free amplitude estimation** method
+> Note on "QAE": this repository currently implements a **QFT-free amplitude estimation** method
 > (**Grover powers + maximum-likelihood fit**) in addition to a simple shots-first sampling baseline.
 > The canonical **QFT/phase-estimation** QAE circuit is not implemented yet.
 
@@ -68,8 +68,124 @@ Base install (interfaces; **no Qiskit dependency**):
 pip install -e .
 ```
 
-## Quick smoke test script to run.
-``` python 
+Full install with Qiskit and Aer simulator:
+```bash
+pip install -e ".[quantum,aer]"
+```
+
+---
+
+## Examples
+
+The `examples/` directory contains reference scripts demonstrating the full pipeline. All scripts
+assume the package has been installed with `pip install -e ".[quantum,aer]"` from the repo root.
+
+### 01 — Synthetic Gamma + Grover-MLE
+
+`examples/01_synthetic_gamma_grover_mle.py`
+
+Demonstrates the end-to-end workflow on a synthetic Gamma loss distribution using the
+`grover_mle` AE method. Shows classical-on-discretized baselines, quantum estimates, and
+basic diagnostics including Grover powers used and early-stopping behaviour.
+
+```bash
+python examples/01_synthetic_gamma_grover_mle.py
+```
+
+### 02 — Tail-stress mixture: comparing AE methods
+
+`examples/02_synthetic_mixture_tailstress_compare_ae_methods.py`
+
+Builds a mixture distribution with a small-probability extreme-loss component and runs the
+full pipeline twice — once with `budgeted_fixed_schedule` and once with `grover_mle` — to
+directly compare the two AE modes on a distribution with a heavy tail. Useful for seeing the
+diagnostic traces produced by VaR bisection and TVaR tail sub-problems.
+
+```bash
+python examples/02_synthetic_mixture_tailstress_compare_ae_methods.py
+```
+
+### 03 — Real dataset template
+
+`examples/03_real_dataset_template.py`
+
+A drop-in template for running the pipeline on a real dataset loaded from a CSV or `.npy`
+file. Contains a minimal CLI skeleton, data loading placeholder, pre-flight checks,
+classical-on-discretized baselines, and a JSON export block. Intended to be copied and
+adapted for production use.
+
+```bash
+python examples/03_real_dataset_template.py --path /path/to/your/data.csv --column loss
+```
+
+### 04 — Iterative runs and IQR sensitivity
+
+`examples/04_iterative_sensitivity.py`
+
+Repeats the estimation across multiple random seeds under a fixed configuration and
+collects the distribution of estimates for mean, VaR, and TVaR. Produces IQR band plots
+showing estimation variability as a function of seed, making the stochastic nature of the
+shot-based method visible. Useful for calibrating shot budgets and understanding how stable
+estimates are under a given configuration.
+
+```bash
+python examples/04_iterative_sensitivity.py
+```
+
+### 05 — Budget and discretization (BBD) experiment
+
+`examples/05_bbd_experiment.py`
+
+A structured parameter sweep across total shot budgets, qubit counts, and encoding segment
+counts. For each configuration, the script runs multiple repetitions and records mean, VaR,
+and TVaR relative errors. Intended for reproducing the parameter study results from the
+tech share and for guiding configuration choices on new datasets.
+
+```bash
+python examples/05_bbd_experiment.py
+```
+
+---
+
+## Interactive GUI
+
+`examples/risk_qae_gui.py` is a [Marimo](https://marimo.io) notebook that exposes the full
+pipeline as an interactive browser-based interface. Users can configure all parameters via
+sliders and dropdowns, run single or iterative estimations, inspect results in a comparison
+table and PMF plot, and download a JSON export — no code required.
+
+### Launching the GUI
+
+Marimo's `--sandbox` mode runs in a fully isolated `uv` environment and will not be able to
+find the `risk_qae` package. Do not use `--sandbox` with this notebook.
+
+Instead, create a virtual environment, install the package into it, and launch Marimo
+through that environment's Python interpreter:
+
+```bash
+# create and activate a virtual environment
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+
+# install the package and dependencies
+pip install -e ".[quantum,aer]"
+pip install marimo
+
+# launch the GUI — must use python -m marimo, not the marimo shim
+python -m marimo edit examples/risk_qae_gui.py
+```
+
+If Marimo is launched via the `marimo` command directly (e.g. from a pyenv shim or a
+globally installed binary), it may resolve to a different Python environment than the one
+where `risk_qae` is installed, and the notebook will fail with an import error. Using
+`python -m marimo` guarantees that Marimo runs under the same interpreter as the active
+virtual environment.
+
+---
+
+## Quick smoke test
+
+```python
 import numpy as np
 
 from risk_qae import RiskQAEConfig, estimate_risk_measures
@@ -94,7 +210,6 @@ cfg = RiskQAEConfig(
         shots_per_call=1_000,
         max_circuit_calls=50,
     ),
-    # Use Grover schedule + MLE amplitude estimation
     ae=AEConfig(
         method="grover_mle",
         epsilon_target=25.0,
@@ -102,7 +217,6 @@ cfg = RiskQAEConfig(
         grover_mle_grid_size=1200,
         grover_powers=(0, 1, 2, 4, 8),
     ),
-    # (Recommended) keep the faster value encoding
     value_encoding=ValueEncodingConfig(method="piecewise_prefix", n_segments=16),
 )
 
@@ -113,33 +227,30 @@ res = estimate_risk_measures(
     config=cfg,
 )
 
-# --- prints / diagnostics ---
-print("Mean powers used:", res.mean.diagnostics.get("powers"))
 print("Mean:", res.mean.mean)
 print("VaR(0.99):", res.var[0.99].var)
 print("TVaR(0.99):", res.tvar[0.99].tvar)
 print("Total shots used:", res.total_shots_used)
 print("Total circuits run:", res.total_circuits_run)
 
-trace0 = res.var[0.99].diagnostics.get("bisection_trace", [])
-first_step_diag = (trace0[0].get("ae_diag") if trace0 else {}) or {}
-
-print()
-print("VaR first-step powers:", first_step_diag.get("powers"))
-print("VaR first-step early_stop:", first_step_diag.get("early_stop"))
-print("TVaR tail_prob early_stop:", res.tvar[0.99].diagnostics.get("tail_prob_early_stop"))
-print("TVaR tail_component early_stop:", res.tvar[0.99].diagnostics.get("tail_component_early_stop"))
-print()
-print("Mean early_stop:", res.mean.diagnostics.get("early_stop"))
-print("VaR early_stop:", res.var[0.99].diagnostics.get("early_stop"))
-print("TVaR early_stop:", res.tvar[0.99].diagnostics.get("early_stop"))
-
-# --- basic sanity assertions (cheap + high value) ---
+# sanity checks
 assert res.total_shots_used <= cfg.budget.total_shots
 assert res.mean.mean >= 0.0
 assert res.var[0.99].var >= 0.0
-
-# IMPORTANT: with discretized VaR reported as the *upper bin edge*, TVaR>=VaR is not guaranteed.
-# Use a discretization-consistent check instead:
+# TVaR >= VaR is not guaranteed with discretized bin-edge VaR; use bracket instead
 assert res.tvar[0.99].tvar >= res.var[0.99].bracket[0]
 ```
+
+---
+
+## Notes
+
+- VaR is reported as the **upper edge** of the selected discretized bin for conservatism.
+  Because of this convention, `TVaR >= VaR` is not guaranteed. The discretization-consistent
+  check is `tvar >= var_bracket_low`.
+- In Grover-MLE mode, `epsilon_target` is expressed in loss units and is scaled internally
+  to amplitude units before being applied per sub-problem.
+- Runtime on Aer scales primarily with qubit count and encoding segment count. At 8 qubits
+  and 256 segments, a full mean + VaR + TVaR run takes approximately 42 seconds on a
+  typical laptop. Diminishing returns in accuracy appear beyond ~8 qubits and ~16 segments
+  for most loss distributions.

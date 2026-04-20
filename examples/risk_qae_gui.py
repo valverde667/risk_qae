@@ -94,8 +94,8 @@ def _header(mo):
     quantum circuits are constructed. You can provide your own data via file upload,
     or select one of the built-in prototype distributions:
 
-    - **Synthetic Gamma** — a standard right-tailed loss model _(more options coming soon)_
-    - **Synthetic Mixture** — a stress-test distribution with a rare extreme-loss component _(more options coming soon)_
+    - **Synthetic Gamma** — a standard right-tailed loss model.
+    - **Synthetic Mixture** — a stress-test distribution with a rare extreme-loss component.
 
     ## Execution Modes
 
@@ -158,6 +158,100 @@ def _data_source_ui(csv_column, data_mode, file_upload, mo, n_samples_synth):
         _controls = mo.vstack([data_mode, n_samples_synth])
     mo.hstack([_controls], justify="start")
     return
+
+
+@app.cell
+def _data_preview_samples(
+    csv, csv_column, data_mode, file_upload, io, mo, n_samples_synth, np
+):
+    _PREVIEW_N = 10_000
+    _rng_prev = np.random.default_rng(0)
+
+    if data_mode.value == "Synthetic (Gamma)":
+        _n = min(int(n_samples_synth.value), _PREVIEW_N)
+        preview_samples = _rng_prev.gamma(shape=2.0, scale=100.0, size=_n)
+        preview_label = f"Synthetic Gamma  (n = {_n:,} preview)"
+    elif data_mode.value == "Synthetic (Mixture)":
+        _n = min(int(n_samples_synth.value), _PREVIEW_N)
+        _u = _rng_prev.random(_n)
+        _base = _rng_prev.gamma(shape=2.2, scale=80.0, size=_n)
+        _extreme = _rng_prev.lognormal(mean=7.3, sigma=0.55, size=_n)
+        preview_samples = np.where(_u < 0.02, _extreme, _base)
+        preview_label = f"Synthetic Mixture  (n = {_n:,} preview)"
+    elif data_mode.value == "Upload .npy / .csv":
+        if not file_upload.value:
+            preview_samples = None
+            preview_label = None
+        else:
+            _f = file_upload.value[0]
+            _bytes = _f.contents
+            if _f.name.endswith(".npy"):
+                _loaded = np.load(io.BytesIO(_bytes))
+            else:
+                _reader = csv.DictReader(io.StringIO(_bytes.decode("utf-8")))
+                _col = csv_column.value
+                _loaded = np.array(
+                    [float(r[_col]) for r in _reader if r.get(_col, "").strip()],
+                    dtype=float,
+                )
+            _loaded = _loaded[np.isfinite(_loaded)].astype(float)
+            preview_samples = _loaded[:_PREVIEW_N]
+            preview_label = f"{_f.name}  (n = {_loaded.size:,}, showing first {min(_loaded.size, _PREVIEW_N):,})"
+    else:
+        preview_samples = None
+        preview_label = None
+
+    return preview_samples, preview_label
+
+
+@app.cell
+def _data_preview_plot(preview_label, preview_samples, mo, np, plt):
+    if preview_samples is None or preview_samples.size == 0:
+        _out = mo.md("_Upload a file above to see a preview._")
+    else:
+        _p95 = float(np.percentile(preview_samples, 95))
+        _p99 = float(np.percentile(preview_samples, 99))
+        _mean = float(preview_samples.mean())
+
+        _fig, _ax = plt.subplots(figsize=(7, 3))
+        _ax.hist(
+            preview_samples,
+            bins=80,
+            density=True,
+            color="#c41230",
+            alpha=0.75,
+            edgecolor="none",
+        )
+        _ax.axvline(
+            _mean,
+            color="#222222",
+            linewidth=1.4,
+            linestyle="--",
+            label=f"Mean = {_mean:,.1f}",
+        )
+        _ax.axvline(
+            _p95,
+            color="#555555",
+            linewidth=1.2,
+            linestyle=":",
+            label=f"p95 = {_p95:,.1f}",
+        )
+        _ax.axvline(
+            _p99,
+            color="#888888",
+            linewidth=1.0,
+            linestyle=":",
+            label=f"p99 = {_p99:,.1f}",
+        )
+        _ax.set_xlabel("Loss")
+        _ax.set_ylabel("Density")
+        _ax.set_title(preview_label, fontsize=10)
+        _ax.legend(fontsize=8, framealpha=0.7)
+        _fig.tight_layout()
+        _out = mo.as_html(_fig)
+        plt.close(_fig)
+
+    _out
 
 
 @app.cell

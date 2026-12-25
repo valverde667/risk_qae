@@ -18,6 +18,7 @@ from datetime import datetime, timezone
 import numpy as np
 
 from risk_qae import RiskQAEConfig, estimate_risk_measures
+from risk_qae.ae.accounting import resource_run
 from risk_qae.config import (
     AEConfig,
     BackendConfig,
@@ -195,7 +196,12 @@ def main() -> None:
     ap.add_argument("--x2", type=int, default=None)
     ap.add_argument("--x3", type=int, default=None)
     ap.add_argument("--resume", action="store_true", help="Skip completed attempts only; never retry failed/interrupted attempts silently")
+    ap.add_argument("--circuit_implementation", choices=("optimized", "legacy"), default="optimized")
+    ap.add_argument("--compile_cache_size", type=int, default=32, help="Bound on compiled circuits; zero disables cache")
+    ap.add_argument("--resource_ledger", type=Path, default=None, help="Persistent primitive call JSONL (default: CSV + .resources.jsonl)")
     args = ap.parse_args()
+    if args.compile_cache_size < 0:
+        ap.error("--compile_cache_size must be nonnegative")
     if args.resume and not args.run_id:
         ap.error("--resume requires an explicit --run_id")
     if args.reps < 1 or args.total_shots < 1 or args.shots_per_call < 1 or args.max_calls < 1:
@@ -237,7 +243,7 @@ def main() -> None:
 
     # ---- config template ----
     cfg_template = RiskQAEConfig(
-        backend=BackendConfig(provider="aer"),
+        backend=BackendConfig(provider="aer", compile_cache_size=args.compile_cache_size),
         discretization=DiscretizationConfig(n_index_qubits=args.n_index_qubits),
         budget=BudgetConfig(
             total_shots=args.total_shots,
@@ -246,7 +252,7 @@ def main() -> None:
             seed=args.seed,
         ),
         value_encoding=ValueEncodingConfig(
-            method=args.value_encoding, n_segments=args.n_segments
+            method=args.value_encoding, n_segments=args.n_segments, circuit_implementation=args.circuit_implementation
         ),
         var_search=VaRSearchConfig(max_iters=args.var_max_iters, shots_fraction_of_total=args.var_shots_fraction, target_bin_resolution=args.var_target_bin_resolution),
         ae=AEConfig(
@@ -274,6 +280,10 @@ def main() -> None:
     if manifest.resolve() == out_path.resolve():
         ap.error("manifest and CSV must be distinct files")
     ensure_parent(manifest)
+    resource_path = args.resource_ledger or Path(str(out_path) + ".resources.jsonl")
+    if resource_path.resolve() in (manifest.resolve(), out_path.resolve()):
+        ap.error("resource ledger must be distinct from CSV and manifest")
+    ensure_parent(resource_path)
     if out_path.exists() and not manifest.exists():
         raise SystemExit("Existing CSV has no manifest; use a new output path.")
     events = {}
@@ -320,6 +330,7 @@ def main() -> None:
                     "rep": rep, "seed": rep_seed}
         attempt_id = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         base_event = {"attempt_id": attempt_id, **identity, **provenance,
+                      "resource_ledger_name": resource_path.name,
                       "config": asdict(cfg), "alphas": alphas,
                       "bbd": {"run": args.bbd_run, "x1": args.x1, "x2": args.x2, "x3": args.x3}}
         prior = events.get(attempt_id)
@@ -335,9 +346,10 @@ def main() -> None:
         # ---- timed quantum run ----
         t0 = time.perf_counter()
         try:
-            res = estimate_risk_measures(
-                {"samples": samples}, alphas=alphas, config=cfg
-            )
+            with resource_run(resource_path, {**identity, "attempt_id": attempt_id}):
+                res = estimate_risk_measures(
+                    {"samples": samples}, alphas=alphas, config=cfg
+                )
         except Exception as exc:
             print(f"  [WARN] rep={rep} seed={rep_seed} failed: {type(exc).__name__}")
             write_event(manifest, {**base_event, "status": "failed",

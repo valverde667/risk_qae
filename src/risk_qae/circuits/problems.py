@@ -51,6 +51,7 @@ def build_mean_problem(
             dist.bin_values,
             dist.bounds,
             n_segments=ve.n_segments,
+            implementation=getattr(ve, "circuit_implementation", "optimized"),
         )
     else:
         V = build_scaled_value_rotation(
@@ -58,6 +59,7 @@ def build_mean_problem(
             dist.bin_values,
             dist.bounds,
             method=ve.method,
+            implementation=getattr(ve, "circuit_implementation", "optimized"),
         )
 
     n = dist.n_index_qubits
@@ -81,14 +83,16 @@ def build_mean_problem(
     )
 
 
-def build_cdf_problem(dist: DiscretizedDistribution, k: int) -> EstimationProblemSpec:
+def build_cdf_problem(dist: DiscretizedDistribution, k: int, *, implementation: str = "optimized") -> EstimationProblemSpec:
     """Build an estimation problem for CDF(k) = P(I <= k)."""
     _require_qiskit()
     from qiskit.circuit import QuantumCircuit
 
     n = dist.n_index_qubits
     A = build_state_preparation(dist.pmf)
-    Ind = build_indicator_leq_index(n, k)
+    if implementation not in ("legacy", "optimized"):
+        raise ValueError("unknown implementation")
+    Ind = build_indicator_leq_index(n, k, method="legacy" if implementation=="legacy" else "dyadic")
 
     qc = QuantumCircuit(n + 1, name=f"cdf_leq_{k}")
     qc.compose(A.circuit, qubits=qc.qubits[:n], inplace=True)
@@ -97,14 +101,14 @@ def build_cdf_problem(dist: DiscretizedDistribution, k: int) -> EstimationProble
     return EstimationProblemSpec(
         state_preparation=qc,
         objective_qubits=(n,),
-        metadata={"type": "cdf", "k": k,
+        metadata={"type": "cdf", "k": k, "circuit_implementation": implementation,
                   "exact_amplitude": float(np.sum(dist.pmf[:k+1])/np.sum(dist.pmf)),
                   "encoded_amplitude": float(np.sum(dist.pmf[:k+1])/np.sum(dist.pmf))},
     )
 
 
 def build_tail_prob_problem(
-    dist: DiscretizedDistribution, k: int
+    dist: DiscretizedDistribution, k: int, *, implementation: str = "optimized"
 ) -> EstimationProblemSpec:
     """Build an estimation problem for tail probability P(I >= k)."""
     _require_qiskit()
@@ -112,7 +116,9 @@ def build_tail_prob_problem(
 
     n = dist.n_index_qubits
     A = build_state_preparation(dist.pmf)
-    Ind = build_indicator_geq_index(n, k)
+    if implementation not in ("legacy", "optimized"):
+        raise ValueError("unknown implementation")
+    Ind = build_indicator_geq_index(n, k, method="legacy" if implementation=="legacy" else "dyadic")
 
     qc = QuantumCircuit(n + 1, name=f"tail_geq_{k}")
     qc.compose(A.circuit, qubits=qc.qubits[:n], inplace=True)
@@ -158,6 +164,7 @@ def build_tail_scaled_component_problem(
             vals,
             dist.bounds,
             n_segments=ve.n_segments,
+            implementation=getattr(ve, "circuit_implementation", "optimized"),
             active_start=k,
         )
     else:
@@ -166,6 +173,7 @@ def build_tail_scaled_component_problem(
             vals,
             dist.bounds,
             method=ve.method,
+            implementation=getattr(ve, "circuit_implementation", "optimized"),
         )
 
     qc = QuantumCircuit(n + 1, name=f"tail_scaled_component_{k}")
@@ -186,7 +194,8 @@ def _encoding_diagnostics(dist, g, ve, *, active_start=0):
                if ve.method == "piecewise_prefix" else g)
     exact_a, encoded_a = float(np.dot(p, g)), float(np.dot(p, encoded))
     return {"exact_amplitude": exact_a, "encoded_amplitude": encoded_a,
-            "encoding_bias_amplitude": encoded_a-exact_a}
+            "encoding_bias_amplitude": encoded_a-exact_a,
+            "circuit_implementation": getattr(ve,"circuit_implementation","optimized")}
 
 
 def build_positive_excess_problem(dist: DiscretizedDistribution, k: int, *,
@@ -221,9 +230,10 @@ def build_positive_excess_problem(dist: DiscretizedDistribution, k: int, *,
     A = build_state_preparation(dist.pmf)
     if ve.method == "piecewise_prefix":
         V = build_scaled_value_rotation_piecewise_prefix(n,g,(0.,1.),
-                n_segments=ve.n_segments,active_start=active_start)
+                n_segments=ve.n_segments,
+            implementation=getattr(ve, "circuit_implementation", "optimized"),active_start=active_start)
     else:
-        V = build_scaled_value_rotation(n,g,(0.,1.),method=ve.method)
+        V = build_scaled_value_rotation(n,g,(0.,1.),method=ve.method,implementation=getattr(ve, "circuit_implementation", "optimized"))
     qc=QuantumCircuit(n+1,name=f"positive_excess_{k}")
     qc.compose(A.circuit,qubits=qc.qubits[:n],inplace=True)
     qc.compose(V.circuit,qubits=qc.qubits,inplace=True)

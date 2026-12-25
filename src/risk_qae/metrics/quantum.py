@@ -9,10 +9,12 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 import math
+from time import perf_counter
 from typing import Any
 
 import numpy as np
 
+from ..ae.accounting import resource_stage, resource_timing
 from ..ae.budgeted_ae import BudgetedAERunner
 from ..ae.grover_mle import GroverMLEAERunner
 from ..backends.factory import get_backend
@@ -99,6 +101,10 @@ def _validate(cfg):
         raise ValueError("VaR allocation must lie in (0,1)")
     if cfg.var_search.target_bin_resolution != 1:
         raise ValueError("canonical quantile requires index resolution 1")
+    if cfg.value_encoding.circuit_implementation not in ("optimized", "legacy"):
+        raise ValueError("unknown circuit implementation")
+    if cfg.backend.compile_cache_size < 0:
+        raise ValueError("compile cache size must be nonnegative")
     if cfg.var_search.max_iters < 1:
         raise ValueError("positive bisection iteration cap required")
 
@@ -150,9 +156,14 @@ def _ledger(diag,stage):
 
 
 def _mean(dist,cfg,bh):
-    spec=build_mean_problem(dist,value_encoding=cfg.value_encoding)
-    r=_run(spec,cfg,bh)
+    with resource_stage("mean"):
+        t=perf_counter()
+        spec=build_mean_problem(dist,value_encoding=cfg.value_encoding)
+        oracle_seconds=perf_counter()-t
+        resource_timing("oracle_construction",oracle_seconds)
+        r=_run(spec,cfg,bh)
     d=_diag(spec,r)
+    d["oracle_construction_seconds"]=oracle_seconds
     d["distribution_fingerprint"]=_fingerprint(dist)
     return MeanResult(float(r.estimate),r.ci,int(r.shots_used),int(r.circuits_run),d)
 
@@ -164,7 +175,7 @@ def _worst_steps(dist,cfg):
     return steps
 
 
-def _estimate_var_from_dist(dist,alpha,cfg,bh,*,reserve_excess=True):
+def _estimate_var_from_dist(dist,alpha,cfg,bh,*,reserve_excess=True,problem_cache=None):
     """Bisection invariant CDF(lo)<alpha<=CDF(hi) for exact CDF estimates."""
     a=_alpha(alpha)
     steps=_worst_steps(dist,cfg)
@@ -189,13 +200,24 @@ def _estimate_var_from_dist(dist,alpha,cfg,bh,*,reserve_excess=True):
         step_shots=(var_shots-shots)//remaining
         step_calls=min(_runner_cap(cfg),(var_calls-calls)//remaining)
         c=_budget(cfg,step_shots,step_calls)
-        spec=build_cdf_problem(dist,mid)
-        r=_run(spec,c,bh)
+        with resource_stage("var_cdf",alpha=a,bin_index=mid):
+            t=perf_counter()
+            oracle_cache_hit=problem_cache is not None and mid in problem_cache
+            if oracle_cache_hit:
+                spec=problem_cache[mid]
+            else:
+                spec=build_cdf_problem(dist,mid,implementation=cfg.value_encoding.circuit_implementation)
+                if problem_cache is not None:
+                    problem_cache[mid]=spec
+            oracle_seconds=perf_counter()-t
+            resource_timing("oracle_construction",oracle_seconds,cache_hit=oracle_cache_hit)
+            r=_run(spec,c,bh)
         p=float(r.estimate)
         if not -1e-12 <= p <= 1+1e-12:
             raise RuntimeError("CDF estimate outside [0,1]")
         shots+=int(r.shots_used);calls+=int(r.circuits_run)
         trace.append({"k":mid,"cdf_est":p,"ci":r.ci,"shots":int(r.shots_used),
+                      "oracle_construction_seconds":oracle_seconds,"oracle_cache_hit":oracle_cache_hit,
                       "circuits":int(r.circuits_run),"ae_diag":_diag(spec,r)})
         # Decision is based only on the estimated CDF; exact amplitude is diagnostic.
         if p>=a:
@@ -222,8 +244,12 @@ def _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr):
     remaining=int(cfg.budget.total_shots)-int(vr.shots_used)
     remaining_calls=int(cfg.budget.max_circuit_calls)-int(vr.circuits_run)
     c=_budget(cfg,remaining,remaining_calls)
-    spec=build_positive_excess_problem(dist,k,value_encoding=cfg.value_encoding)
-    r=_run(spec,c,bh)
+    with resource_stage("tvar_excess",alpha=a,bin_index=k):
+        t=perf_counter()
+        spec=build_positive_excess_problem(dist,k,value_encoding=cfg.value_encoding)
+        oracle_seconds=perf_counter()-t
+        resource_timing("oracle_construction",oracle_seconds)
+        r=_run(spec,c,bh)
     q=float(vr.var)
     excess=float(r.estimate)
     tol=1e-12*max(1,abs(dist.bounds[1]-dist.bounds[0]))
@@ -239,7 +265,7 @@ def _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr):
     exact_excess=scale*float(meta["exact_amplitude"])
     encoded_excess=scale*float(meta["encoded_amplitude"])
     d=_diag(spec,r)
-    d.update({"excess_estimate":excess,"exact_excess_at_estimated_q":exact_excess,
+    d.update({"oracle_construction_seconds":oracle_seconds,"excess_estimate":excess,"exact_excess_at_estimated_q":exact_excess,
               "encoded_excess_at_estimated_q":encoded_excess,
               "exact_objective_at_estimated_q":q+exact_excess/(1-a),
               "encoded_objective_at_estimated_q":q+encoded_excess/(1-a),
@@ -310,9 +336,12 @@ def estimate_risk_measures(data:LossData,*,alphas:list[float]|None=None,
     bh=_backend(cfg,backend)  # one advancing seed sequence per full pipeline
     mr=_mean(dist,_budget(cfg,mean_shots,mean_calls),bh)
     var_res={};tvar_res={}
+    # Same distribution and compiler representation; reuse exact CDF specifications
+    # for repeated threshold indices across alpha cells (no measurement reuse).
+    cdf_cache={} if cfg.value_encoding.circuit_implementation=="optimized" else None
     for a,s,c in zip(alpha_list,alpha_shares,call_shares,strict=True):
         local=_budget(cfg,s,c)
-        vr=_estimate_var_from_dist(dist,a,local,bh)
+        vr=_estimate_var_from_dist(dist,a,local,bh,problem_cache=cdf_cache)
         tr=_estimate_tvar_from_dist(dist,a,local,bh,vr)
         var_res[a]=vr;tvar_res[a]=tr
     # TVaR totals INCLUDE VaR; do not add VaR again.

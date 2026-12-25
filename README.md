@@ -273,3 +273,9 @@ See [methodological changes and verification](docs/benchmarks/phase2a_methods.md
 and [manuscript/configuration reconciliation](docs/benchmarks/phase2a_experiment_cli.md).
 Original Phase 1 numeric artifacts are preserved. Bounded simulator checks are
 not authorization for a full sweep.
+
+Phase 2A.1 adds mathematically equivalent multiplexed/dyadic circuit
+construction, bounded per-pipeline compilation caching, and a fsynced per-call
+resource ledger. See [optimization methods](docs/benchmarks/phase2a1_optimization.md).
+Use --circuit_implementation legacy --compile_cache_size 0 for the original
+circuit and compiler policies; no full sweep is authorized by this branch.

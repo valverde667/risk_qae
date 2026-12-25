@@ -76,6 +76,7 @@ class BackendConfig:
     qr_workspace: str | None = None
     qr_backend_name: str | None = None
     transpile_optimization_level: int = 1
+    compile_cache_size: int = 32  # 0 retains per-call legacy compilation
 
 
 @dataclass(frozen=True)
@@ -91,6 +92,7 @@ class DiagnosticsConfig:
 class ValueEncodingConfig:
     method: str = "piecewise_prefix"  # or "table"
     n_segments: int = 16  # must be power of two
+    circuit_implementation: str = "optimized"  # equivalent UCRY/dyadic vs legacy
 
 
 @dataclass(frozen=True)

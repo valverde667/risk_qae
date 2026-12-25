@@ -42,9 +42,13 @@ def audit(event):
         assert x["zeros"]+x["ones"]==x["requested_shots"]==x["returned_shots"]
         assert x["weighted_a_calls"]==(2*x["k"]+1)*x["returned_shots"]
     assert r["weighted_a_calls"]==sum(x["weighted_a_calls"] for x in ledger)
-    for key in ("seed_simulator","seed_transpiler"):
-        seeds=[x[key] for x in ledger]
-        assert None not in seeds and len(set(seeds))==len(seeds)
+    seeds=[x["seed_simulator"] for x in ledger]
+    assert None not in seeds and len(set(seeds))==len(seeds)
+    compiler=[x["seed_transpiler"] for x in ledger]
+    assert None not in compiler
+    if r.get("backend_metadata",{}).get("transpile_seed_policy")!="per_structure":
+        assert len(set(compiler))==len(compiler)
+    # Cached compilation deliberately reuses structural compiler seeds; simulator seeds remain separate.
     diagnostics=event["diagnostics"]
     stages={"mean":likelihood_diagnostic(diagnostics["mean"])}
     mean=event["rows"][0]

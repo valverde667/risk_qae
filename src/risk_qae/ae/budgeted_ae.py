@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from statistics import NormalDist
 from typing import Any
 import hashlib
+import time
 
 from qiskit import transpile
 
@@ -12,7 +13,7 @@ import math
 from ..config import BudgetConfig
 from ..types import BackendHandle, EstimationProblemSpec
 from .results import AEResult
-from .accounting import ledger_entry, resource_diagnostics
+from .accounting import ledger_entry, resource_diagnostics, resource_call, resource_timing
 
 
 def _require_quantum_runtime() -> None:
@@ -173,25 +174,8 @@ class BudgetedAERunner:
         early_stop: dict[str, Any] | None = None
         ledger = []
 
-        # compile once + cache
-        key = _compile_cache_key(
-            qc,
-            backend,
-            decompose_reps=self.decompose_reps,
-            opt_level=self.transpile_optimization_level,
-            seed=budget.seed,
-        )
-
-        qc_compiled = self._compile_cache.get(key)
-        if qc_compiled is None:
-            qc_compiled = _compile_for_backend(
-                qc,
-                backend,
-                decompose_reps=self.decompose_reps,
-                opt_level=self.transpile_optimization_level,
-                seed=budget.seed,
-            )
-            self._compile_cache[key] = qc_compiled
+        qc_compiled = None
+        postprocess_s = 0.0
 
         while shots_remaining > 0:
             if calls >= max_calls:
@@ -201,11 +185,34 @@ class BudgetedAERunner:
             if s <= 0:
                 break
 
-            job = backend.sampler.run([qc_compiled], shots=int(s))
-            pub_result = job.result()[0]
-            counts = _get_counts(pub_result)
-
-            entry = ledger_entry(backend.sampler, 0, s, counts)
+            with resource_call(0, s, "budgeted_fixed_schedule", budget_total_shots=total_shots,
+                               budget_shots_per_call=per_call, budget_max_calls=max_calls,
+                               ae_call_index=calls+1) as call:
+                construction_t0 = time.perf_counter()
+                if qc_compiled is None:
+                    key = _compile_cache_key(
+                        qc, backend, decompose_reps=self.decompose_reps,
+                        opt_level=self.transpile_optimization_level, seed=budget.seed,
+                    )
+                    qc_compiled = self._compile_cache.get(key)
+                    if qc_compiled is None:
+                        qc_compiled = _compile_for_backend(
+                            qc, backend, decompose_reps=self.decompose_reps,
+                            opt_level=self.transpile_optimization_level, seed=budget.seed,
+                        )
+                        self._compile_cache[key] = qc_compiled
+                construction_s = time.perf_counter() - construction_t0
+                backend_t0 = time.perf_counter()
+                job = backend.sampler.run([qc_compiled], shots=int(s))
+                pub_result = job.result()[0]
+                counts = _get_counts(pub_result)
+                entry = ledger_entry(backend.sampler, 0, s, counts)
+                entry.update(construction_s=construction_s,
+                             backend_wall_s=time.perf_counter()-backend_t0,
+                             backend_profile=getattr(backend.sampler,"last_call_profile",None))
+                call.complete(entry, construction_s=entry["construction_s"],
+                              backend_wall_s=entry["backend_wall_s"],
+                              backend_profile=entry["backend_profile"])
             ledger.append(entry)
             ones += entry["ones"]
             shots_used += int(s)
@@ -214,6 +221,7 @@ class BudgetedAERunner:
 
             # Optional early stop on post-processed CI half-width
             if epsilon_target is not None and shots_used > 0:
+                pp_t0 = time.perf_counter()
                 p_hat = ones / shots_used
                 ci_raw = _wilson_ci(ones, shots_used, z=z)
 
@@ -225,6 +233,9 @@ class BudgetedAERunner:
                     ci_tmp = ci_raw
 
                 half_width = 0.5 * abs(ci_tmp[1] - ci_tmp[0])
+                pp_s = time.perf_counter()-pp_t0
+                postprocess_s += pp_s
+                resource_timing("ae_postprocess", pp_s, runner="budgeted_fixed_schedule", call_id=call.event_id)
                 if half_width <= float(epsilon_target):
                     early_stop = {
                         "reason": "epsilon_target_met",
@@ -242,6 +253,7 @@ class BudgetedAERunner:
                 "No shots were executed. Check backend configuration and budget limits."
             )
 
+        postprocess_t0 = time.perf_counter()
         p = ones / shots_used
         ci = _wilson_ci(ones, shots_used, z=z)
 
@@ -254,7 +266,13 @@ class BudgetedAERunner:
             est = float(p)
             ci_post = ci
 
+        final_postprocess_s = time.perf_counter()-postprocess_t0
+        postprocess_s += final_postprocess_s
+        resource_timing("ae_postprocess", final_postprocess_s, runner="budgeted_fixed_schedule")
         diagnostics: dict[str, Any] = {
+            "postprocess_s": postprocess_s,
+            "circuit_assembly_s": sum(e["construction_s"] for e in ledger),
+            "backend_wall_s": sum(e["backend_wall_s"] for e in ledger),
             "raw_amplitude": float(p),
             "raw_ci": ci,
             "objective_qubit": obj_q,

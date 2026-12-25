@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import time
 from dataclasses import dataclass
 from typing import Any, Sequence
 
@@ -10,7 +11,7 @@ from statistics import NormalDist
 from ..config import BudgetConfig
 from ..types import BackendHandle, EstimationProblemSpec
 from .results import AEResult
-from .accounting import ledger_entry, resource_diagnostics
+from .accounting import ledger_entry, resource_diagnostics, resource_call, resource_timing
 from ..circuits.grover import build_grover_operator
 
 
@@ -213,7 +214,10 @@ class GroverMLEAERunner:
             )
         obj = int(problem.objective_qubits[0])
 
+        grover_t0 = time.perf_counter()
         Q = problem.grover_operator if problem.grover_operator is not None else build_grover_operator(A, (obj,))
+        grover_construction_s = time.perf_counter()-grover_t0
+        resource_timing("grover_operator_construction", grover_construction_s, runner="grover_mle")
 
         # Scale epsilon_target from loss units to probability units (if bounds exist)
         x_min, x_max = (problem.metadata or {}).get("bounds", (0.0, 1.0))
@@ -265,6 +269,7 @@ class GroverMLEAERunner:
 
         diagnostics: dict[str, Any] = {"powers": [], "per_power": []}
         ledger = []
+        postprocess_s = 0.0
 
         estimate: float | None = None
         ci: tuple[float, float] | None = None
@@ -277,17 +282,27 @@ class GroverMLEAERunner:
             if s <= 0:
                 break
 
-            qc = QuantumCircuit(A.num_qubits, name=f"grover_k_{k}")
-            qc.compose(A, inplace=True)
-            for _ in range(int(k)):
-                qc.compose(Q, inplace=True)
-
-            qc_m = _measure_objective_only(qc, obj)
-
-            job = backend.sampler.run([qc_m], shots=int(s))
-            pub_result = job.result()[0]
-            counts = _get_counts(pub_result)
-            entry = ledger_entry(backend.sampler, k, s, counts)
+            with resource_call(k, s, "grover_mle", budget_total_shots=total_shots,
+                               budget_shots_per_call=per_call, budget_max_calls=max_calls,
+                               ae_call_index=calls+1) as call:
+                construction_t0 = time.perf_counter()
+                qc = QuantumCircuit(A.num_qubits, name=f"grover_k_{k}")
+                qc.compose(A, inplace=True)
+                for _ in range(int(k)):
+                    qc.compose(Q, inplace=True)
+                qc_m = _measure_objective_only(qc, obj)
+                construction_s = time.perf_counter()-construction_t0
+                backend_t0 = time.perf_counter()
+                job = backend.sampler.run([qc_m], shots=int(s))
+                pub_result = job.result()[0]
+                counts = _get_counts(pub_result)
+                entry = ledger_entry(backend.sampler, k, s, counts)
+                entry.update(construction_s=construction_s,
+                             backend_wall_s=time.perf_counter()-backend_t0,
+                             backend_profile=getattr(backend.sampler,"last_call_profile",None))
+                call.complete(entry, construction_s=entry["construction_s"],
+                              backend_wall_s=entry["backend_wall_s"],
+                              backend_profile=entry["backend_profile"])
             ledger.append(entry)
             ones = entry["ones"]
 
@@ -308,6 +323,7 @@ class GroverMLEAERunner:
                 }
             )
 
+            mle_t0 = time.perf_counter()
             # lock theta center using k=0 empirical amplitude (once)
             if int(k) == 0 and theta_center is None:
                 a0_hat = float(ones) / float(s)
@@ -340,6 +356,9 @@ class GroverMLEAERunner:
                     float(problem.post_processing(a_hi)),
                 )
 
+            mle_s = time.perf_counter()-mle_t0
+            postprocess_s += mle_s
+            resource_timing("ae_postprocess", mle_s, runner="grover_mle", k=int(k), call_id=call.event_id)
             if (
                 scaled_epsilon is not None
                 and current_amplitude_half_width <= scaled_epsilon
@@ -365,6 +384,10 @@ class GroverMLEAERunner:
         stop_reason = ("epsilon_target_met" if "early_stop" in diagnostics else
                        "shot_budget" if shots_remaining == 0 else
                        "call_budget" if calls >= max_calls else "schedule_exhausted")
+        diagnostics["postprocess_s"] = postprocess_s
+        diagnostics["grover_operator_construction_s"] = grover_construction_s
+        diagnostics["circuit_assembly_s"] = sum(e["construction_s"] for e in ledger)
+        diagnostics["backend_wall_s"] = sum(e["backend_wall_s"] for e in ledger)
         diagnostics.update(resource_diagnostics(ledger,total_shots,per_call,max_calls,stop_reason))
         return AEResult(
             estimate=float(estimate),

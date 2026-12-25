@@ -25,12 +25,30 @@ def _theta_from_prob(p: float) -> float:
     return 2.0 * float(np.arcsin(np.sqrt(p)))
 
 
+def _append_multiplexed_ry(qc, controls, target, probabilities):
+    """Uniformly controlled RY; Qiskit ordering is target, then low-to-high controls."""
+    from qiskit.circuit.library import UCRYGate
+    angles = [_theta_from_prob(p) for p in probabilities]
+    if not any(angles):
+        return
+    if not controls:
+        qc.ry(angles[0], target)
+        return
+    qc.append(UCRYGate(angles), [target, *controls])
+
+
+def _validate_implementation(implementation):
+    if implementation not in ("legacy", "optimized"):
+        raise ValueError("implementation must be 'legacy' or 'optimized'")
+
+
 def build_scaled_value_rotation(
     n_index_qubits: int,
     bin_values: Sequence[float],
     bounds: tuple[float, float],
     *,
     method: str = "naive_table",
+    implementation: str = "optimized",
 ) -> CircuitArtifact:
     """Build a value-encoding circuit that maps X into an objective qubit probability.
 
@@ -47,13 +65,14 @@ def build_scaled_value_rotation(
 
     Notes
     -----
-    The v0.1 implementation uses a naive table-lookup: one multi-controlled rotation per bin.
+    The explicit legacy implementation uses a naive table-lookup: one multi-controlled rotation per bin. The optimized implementation uses an equivalent uniformly controlled RY multiplexor.
     This is acceptable for low qubit counts (e.g., 2**8=256 bins) and is friendly to tensor-network
     simulators where depth may be less problematic than state-vector size.
 
     Future versions can swap this out for a structured qROM-based loader.
     """
     _require_qiskit()
+    _validate_implementation(implementation)
     from qiskit.circuit import QuantumCircuit
     from qiskit.circuit.library import RYGate
     from qiskit.circuit.library import MCMT
@@ -101,11 +120,14 @@ def build_scaled_value_rotation(
     if method not in ("naive_table", "table"):
         raise ValueError("Only method='naive_table' is supported in v0.1.")
 
-    for i in range(n_states):
-        theta = _theta_from_prob(float(g[i]))
-        if theta == 0.0:
-            continue
-        apply_mc_ry(theta, i)
+    if implementation == "optimized":
+        _append_multiplexed_ry(qc, index_qubits, obj, g)
+    else:
+        for i in range(n_states):
+            theta = _theta_from_prob(float(g[i]))
+            if theta == 0.0:
+                continue
+            apply_mc_ry(theta, i)
 
     return CircuitArtifact(
         circuit=qc,
@@ -113,6 +135,7 @@ def build_scaled_value_rotation(
         ancilla_qubits=(),
         metadata={
             "method": method,
+            "implementation": implementation,
             "bounds": bounds,
             "n_index_qubits": n_index_qubits,
         },
@@ -146,6 +169,7 @@ def build_scaled_value_rotation_piecewise_prefix(
     *,
     n_segments: int = 16,
     active_start: int = 0,
+    implementation: str = "optimized",
 ) -> CircuitArtifact:
     """
     Piecewise value encoding using prefix controls on the MSBs.
@@ -158,9 +182,12 @@ def build_scaled_value_rotation_piecewise_prefix(
     suffix splits only the crossing prefix into disjoint dyadic controls,
     so indices below active_start never receive positive probability.
 
+    Optimized implementation uses an MSB multiplexor for complete prefixes; the single crossing suffix retains disjoint dyadic rotations. Legacy implementation retains per-prefix controlled rotations.
+
     Returns a CircuitArtifact consistent with build_scaled_value_rotation().
     """
     _require_qiskit()
+    _validate_implementation(implementation)
     from qiskit.circuit import QuantumCircuit
     from qiskit.circuit.library import RYGate, MCMT
 
@@ -212,7 +239,17 @@ def build_scaled_value_rotation_piecewise_prefix(
         for q in zeros:
             qc.x(q)
 
-    for s in range(n_segments):
+    # All complete prefixes share a single uniformly controlled rotation.
+    # The only possible partial prefix stays out of that multiplexor and is
+    # implemented exactly with its existing dyadic suffix rotations.
+    if implementation == "optimized":
+        prefix_prob = encoded[::seg_size]
+        _append_multiplexed_ry(qc, index_qubits[n_index_qubits-m:], obj, prefix_prob)
+        segments_to_handle = ([active_start // seg_size]
+                              if active_start % seg_size else [])
+    else:
+        segments_to_handle = range(n_segments)
+    for s in segments_to_handle:
         start = max(s*seg_size, active_start)
         end = (s+1)*seg_size
         if start >= end:
@@ -234,6 +271,7 @@ def build_scaled_value_rotation_piecewise_prefix(
         ancilla_qubits=(),
         metadata={
             "method": "piecewise_prefix",
+            "implementation": implementation,
             "n_segments": int(n_segments),
             "active_start": int(active_start),
             "bounds": bounds,

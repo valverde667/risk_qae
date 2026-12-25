@@ -1,0 +1,9 @@
+# Risk QAE research log
+
+## 24 Dec 2026 (Tucson) / 25 Dec 2026 UTC — Public benchmark Phase 1
+
+- Nick directed replacement of proprietary hail-loss data with public FEMA NFIP claims. Separate review branch `benchmark/fema-nfip` based on public repository commit `6272efa20b36d26e9ec66aa355d4bc11db9002ba`. No proprietary data consulted/calibrated and no quantum execution authorized.
+- Data.gov's catalog advertises v2; OpenFEMA registry now identifies v3 NfipClaims (2,731,064 records, latest refresh 16 Nov 2026). Bulk endpoint returned HTTP 403 in this execution environment. Acquired via official API using ordered selected-field pages, checking counts and registry and page checksums. Data dictionary confirms negative payments may occur with uncashed/reissued checks. Positive finite building payments define the estimand; contents and coverage retained separately. See methods.
+- Classical validation separates raw, repository-default percentile clipping, midpoint discretization at 6/8/10 qubits, legacy VaR and TVaR reference definitions, and circuit-aligned index tail. Full-range sensitivity is an additional comparator. No algorithm changes.
+- Original scripts reviewed statically: 1,460 nominal quantum pipeline runs, 76.2M nominal shots. Mismatched tail conventions, reconstructed bounds/edges, duplicate shot accounting and actual seed/encoding behavior require checks before approved smoke test. See [Phase 2 plan](docs/benchmarks/fema_phase2_plan.md).
+- Initial targeted offline tests: 8 passed (preparation validation, diagnostics and existing classical stage 1 tests); import graph requires Qiskit installed despite no circuit execution. The acquisition and validation scripts and tests are in this review branch. Numerical results and provenance for exact archived run are recorded in a subsequent log entry.

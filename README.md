@@ -254,3 +254,12 @@ assert res.tvar[0.99].tvar >= res.var[0.99].bracket[0]
   and 256 segments, a full mean + VaR + TVaR run takes approximately 42 seconds on a
   typical laptop. Diminishing returns in accuracy appear beyond ~8 qubits and ~16 segments
   for most loss distributions.
+
+## Public NFIP benchmark (Phase 1)
+
+The public-data reproduction workflow and approval gate are documented in
+[the FEMA benchmark notes](docs/benchmarks/fema_phase1.md) and
+[the Phase 2 execution plan](docs/benchmarks/fema_phase2_plan.md).
+It validates empirical positive building-payment severities, clipping and
+uniform-bin discretization before any quantum simulation. No source claim
+records are committed.

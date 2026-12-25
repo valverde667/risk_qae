@@ -1,0 +1,174 @@
+{
+  "completed": 6,
+  "remaining": 1454,
+  "incomplete": [],
+  "rejected": [],
+  "by_study": {
+    "study1": 3,
+    "study2": 2,
+    "bbd": 1
+  },
+  "nominal_shots": 320000,
+  "actual_shots": 310000,
+  "calls": 219,
+  "weighted_a_calls": 857200,
+  "pipeline_seconds": 60.12270385699992,
+  "serial_process_seconds": 66.08361629000001,
+  "prior_pipeline_seconds": 199.48940208199963,
+  "conditional_projection_hours": 3.4581522230708743,
+  "timing_warning": false,
+  "references": {
+    "6": {
+      "0.95": {
+        "mean_raw": 36442.99638937524,
+        "var_raw": 145000.0,
+        "tvar_raw": 244305.61946065415,
+        "mean_clipped": 35729.49016527375,
+        "var_clipped": 145000.0,
+        "tvar_clipped": 230035.19307923553,
+        "mean_classical": 36423.82212976424,
+        "var_classical": 147324.8920070325,
+        "tvar_classical": 230883.30233991853
+      },
+      "0.99": {
+        "mean_raw": 36442.99638937524,
+        "var_raw": 250000.0,
+        "tvar_raw": 445080.2492101224,
+        "mean_clipped": 35729.49016527375,
+        "var_clipped": 250000.0,
+        "tvar_clipped": 373728.1173030292,
+        "mean_classical": 36423.82212976424,
+        "var_classical": 254443.6643757834,
+        "tvar_classical": 375409.233148751
+      }
+    },
+    "8": {
+      "0.95": {
+        "mean_raw": 36442.99638937524,
+        "var_raw": 145000.0,
+        "tvar_raw": 244305.61946065415,
+        "mean_clipped": 35729.49016527375,
+        "var_clipped": 145000.0,
+        "tvar_clipped": 230035.19307923553,
+        "mean_classical": 35776.573439906664,
+        "var_classical": 143977.43037050904,
+        "tvar_classical": 230276.30106041275
+      },
+      "0.99": {
+        "mean_raw": 36442.99638937524,
+        "var_raw": 250000.0,
+        "tvar_raw": 445080.2492101224,
+        "mean_clipped": 35729.49016527375,
+        "var_clipped": 250000.0,
+        "tvar_clipped": 373728.1173030292,
+        "mean_classical": 35776.573439906664,
+        "var_classical": 251096.20273925996,
+        "tvar_classical": 374141.6317575853
+      }
+    },
+    "10": {
+      "0.95": {
+        "mean_raw": 36442.99638937524,
+        "var_raw": 145000.0,
+        "tvar_raw": 244305.61946065415,
+        "mean_clipped": 35729.49016527375,
+        "var_clipped": 145000.0,
+        "tvar_clipped": 230035.19307923553,
+        "mean_classical": 35732.10486899124,
+        "var_classical": 144814.2957796399,
+        "tvar_classical": 230084.8583443931
+      },
+      "0.99": {
+        "mean_raw": 36442.99638937524,
+        "var_raw": 250000.0,
+        "tvar_raw": 445080.2492101224,
+        "mean_clipped": 35729.49016527375,
+        "var_clipped": 250000.0,
+        "tvar_clipped": 373728.1173030292,
+        "mean_classical": 35732.10486899124,
+        "var_classical": 250259.33733012908,
+        "tvar_classical": 373815.2129161162
+      }
+    }
+  },
+  "complete_attempts": [
+    {
+      "study": "study1",
+      "id": "6q-64s-20000shots",
+      "rep": 0,
+      "seed": 7,
+      "nominal": 20000,
+      "actual": 20000,
+      "calls": 18,
+      "weighted": 25600,
+      "pipeline_s": 1.8103442049999785,
+      "elapsed_s": 2.649675884999965,
+      "baseline_s": 5.0740315290001945
+    },
+    {
+      "study": "study1",
+      "id": "8q-64s-50000shots",
+      "rep": 0,
+      "seed": 7,
+      "nominal": 50000,
+      "actual": 50000,
+      "calls": 27,
+      "weighted": 134000,
+      "pipeline_s": 5.666163913999981,
+      "elapsed_s": 6.949973039000042,
+      "baseline_s": 16.65555661199994
+    },
+    {
+      "study": "study1",
+      "id": "10q-64s-80000shots",
+      "rep": 0,
+      "seed": 7,
+      "nominal": 80000,
+      "actual": 74000,
+      "calls": 55,
+      "weighted": 250800,
+      "pipeline_s": 26.188792175999993,
+      "elapsed_s": 27.19237040500002,
+      "baseline_s": 75.34062815599987
+    },
+    {
+      "study": "study2",
+      "id": "8q-2s-60000shots",
+      "rep": 0,
+      "seed": 7,
+      "nominal": 60000,
+      "actual": 58000,
+      "calls": 45,
+      "weighted": 164400,
+      "pipeline_s": 7.457596975000001,
+      "elapsed_s": 8.336407602999998,
+      "baseline_s": 25.912261546999844
+    },
+    {
+      "study": "study2",
+      "id": "8q-256s-60000shots",
+      "rep": 0,
+      "seed": 7,
+      "nominal": 60000,
+      "actual": 58000,
+      "calls": 45,
+      "weighted": 164400,
+      "pipeline_s": 7.7272649999999885,
+      "elapsed_s": 8.691853064000043,
+      "baseline_s": 19.449360280999827
+    },
+    {
+      "study": "bbd",
+      "id": "12",
+      "rep": 0,
+      "seed": 7,
+      "nominal": 50000,
+      "actual": 50000,
+      "calls": 29,
+      "weighted": 118000,
+      "pipeline_s": 11.272541586999978,
+      "elapsed_s": 12.263336293999942,
+      "baseline_s": 57.05756395699996
+    }
+  ]
+}

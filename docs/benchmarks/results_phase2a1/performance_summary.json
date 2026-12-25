@@ -1,0 +1,2615 @@
+{
+  "profile_probes": [
+    {
+      "name": "legacy_n10_cdf_k4.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 10,
+        "segments": 1024,
+        "kind": "cdf",
+        "power": 4,
+        "shots": 2000,
+        "implementation": "legacy",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.009903797999868402,
+        "discretization": 0.15906597899993358,
+        "oracle_construction": 0.8229044639999756,
+        "grover_construction": 0.060742216999869925,
+        "amplified_assembly": 0.06612889300004099,
+        "transpilation": 0.44282137400000465,
+        "simulation": 1.8113966769999479,
+        "postprocessing": 0.0003496880001421232
+      },
+      "incomplete_stages": [],
+      "compiled_size": 30507,
+      "compiled_depth": 26325,
+      "compiled_ops": {
+        "u": 9118,
+        "cx": 9117,
+        "x": 8125,
+        "mcx": 4045,
+        "u2": 72,
+        "u3": 25,
+        "z": 4,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "legacy_n10_excess_k4.jsonl",
+      "status": "interrupted_or_failed",
+      "parameters": {
+        "qubits": 10,
+        "segments": 1024,
+        "kind": "excess",
+        "power": 4,
+        "shots": 2000,
+        "implementation": "legacy",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.008579520000012053,
+        "discretization": 0.14099723399999675,
+        "oracle_construction": 1.76524647500014,
+        "grover_construction": 0.9439262769999459,
+        "amplified_assembly": 0.26388997300000483
+      },
+      "incomplete_stages": [
+        "transpilation"
+      ],
+      "compiled_size": null,
+      "compiled_depth": null,
+      "compiled_ops": null,
+      "actual_shots": null,
+      "truncated_last_event": false
+    },
+    {
+      "name": "legacy_n10_mean_k0.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 10,
+        "segments": 1024,
+        "kind": "mean",
+        "power": 0,
+        "shots": 2000,
+        "implementation": "legacy",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.013621300000068004,
+        "discretization": 0.17147003900004165,
+        "oracle_construction": 2.604658750999988,
+        "amplified_assembly": 0.07133784099983131,
+        "transpilation": 3.308413178000137,
+        "simulation": 18.616861599999993,
+        "postprocessing": 0.0012424559999999474
+      },
+      "incomplete_stages": [],
+      "compiled_size": 298932,
+      "compiled_depth": 239581,
+      "compiled_ops": {
+        "cx": 140277,
+        "t": 53248,
+        "tdg": 49152,
+        "u2": 49152,
+        "u3": 4097,
+        "x": 1982,
+        "u": 1022,
+        "h": 1,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "legacy_n10_mean_k8.jsonl",
+      "status": "interrupted_or_failed",
+      "parameters": {
+        "qubits": 10,
+        "segments": 1024,
+        "kind": "mean",
+        "power": 8,
+        "shots": 2000,
+        "implementation": "legacy",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.013295488000039768,
+        "discretization": 0.20559727599993494,
+        "oracle_construction": 2.6530145629999424,
+        "grover_construction": 2.1088923909999266
+      },
+      "incomplete_stages": [
+        "amplified_assembly"
+      ],
+      "compiled_size": null,
+      "compiled_depth": null,
+      "compiled_ops": null,
+      "actual_shots": null,
+      "truncated_last_event": false
+    },
+    {
+      "name": "legacy_n8_cdf_k4.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 8,
+        "segments": 256,
+        "kind": "cdf",
+        "power": 4,
+        "shots": 2000,
+        "implementation": "legacy",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.011381075999906898,
+        "discretization": 0.14051278900001307,
+        "oracle_construction": 0.2197500840002249,
+        "grover_construction": 0.015667038999936267,
+        "amplified_assembly": 0.015863657999943825,
+        "transpilation": 0.18510786499996357,
+        "simulation": 0.400032130999989,
+        "postprocessing": 0.0004923899998630077
+      },
+      "incomplete_stages": [],
+      "compiled_size": 7609,
+      "compiled_depth": 6489,
+      "compiled_ops": {
+        "cx": 2223,
+        "u": 2222,
+        "x": 2057,
+        "mcx": 1021,
+        "u2": 56,
+        "u3": 25,
+        "z": 4,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "legacy_n8_excess_k4.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 8,
+        "segments": 256,
+        "kind": "excess",
+        "power": 4,
+        "shots": 2000,
+        "implementation": "legacy",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.008715168999970047,
+        "discretization": 0.1270840270001372,
+        "oracle_construction": 0.28829945899997256,
+        "grover_construction": 0.12505654499977936,
+        "amplified_assembly": 0.038600899999892135,
+        "transpilation": 13.035978443999966,
+        "simulation": 9.716890427999942,
+        "postprocessing": 0.004017362000013236
+      },
+      "incomplete_stages": [],
+      "compiled_size": 295059,
+      "compiled_depth": 220481,
+      "compiled_ops": {
+        "cx": 135999,
+        "t": 54312,
+        "tdg": 53740,
+        "u2": 41200,
+        "u3": 5160,
+        "x": 2403,
+        "u": 2231,
+        "u1": 8,
+        "mcx": 4,
+        "h": 1,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "legacy_n8_mean_k0.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 8,
+        "segments": 256,
+        "kind": "mean",
+        "power": 0,
+        "shots": 2000,
+        "implementation": "legacy",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.024816274999921006,
+        "discretization": 0.2545225470000787,
+        "oracle_construction": 0.5594293900001048,
+        "amplified_assembly": 0.016006672000003164,
+        "transpilation": 0.6968136630000572,
+        "simulation": 4.8437998179999795,
+        "postprocessing": 0.00030559699985133193
+      },
+      "incomplete_stages": [],
+      "compiled_size": 58326,
+      "compiled_depth": 43497,
+      "compiled_ops": {
+        "cx": 26871,
+        "t": 11264,
+        "tdg": 10240,
+        "u2": 8192,
+        "u3": 1025,
+        "x": 478,
+        "u": 254,
+        "h": 1,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "legacy_n8_mean_k8.jsonl",
+      "status": "interrupted_or_failed",
+      "parameters": {
+        "qubits": 8,
+        "segments": 256,
+        "kind": "mean",
+        "power": 8,
+        "shots": 2000,
+        "implementation": "legacy",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.014708475000134058,
+        "discretization": 0.17819668600009209,
+        "oracle_construction": 0.4633182029999716,
+        "grover_construction": 0.3063628869999775,
+        "amplified_assembly": 0.1885986289998982
+      },
+      "incomplete_stages": [
+        "transpilation"
+      ],
+      "compiled_size": null,
+      "compiled_depth": null,
+      "compiled_ops": null,
+      "actual_shots": null,
+      "truncated_last_event": false
+    },
+    {
+      "name": "optimized_n10_cdf_k4.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 10,
+        "segments": 1024,
+        "kind": "cdf",
+        "power": 4,
+        "shots": 2000,
+        "implementation": "optimized",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.006350282999846968,
+        "discretization": 0.15122789200017905,
+        "oracle_construction": 0.7425169890000234,
+        "grover_construction": 0.013364911000053326,
+        "amplified_assembly": 0.005110701999910816,
+        "transpilation": 0.22351472800005467,
+        "simulation": 0.8480568289999155,
+        "postprocessing": 0.000318904999858205
+      },
+      "incomplete_stages": [],
+      "compiled_size": 18492,
+      "compiled_depth": 18261,
+      "compiled_ops": {
+        "u": 9118,
+        "cx": 9117,
+        "x": 115,
+        "u2": 72,
+        "mcx": 31,
+        "u3": 25,
+        "ccx": 9,
+        "z": 4,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "optimized_n10_excess_k4.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 10,
+        "segments": 1024,
+        "kind": "excess",
+        "power": 4,
+        "shots": 2000,
+        "implementation": "optimized",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.008813904000135153,
+        "discretization": 0.14553461400009837,
+        "oracle_construction": 0.841726226999981,
+        "grover_construction": 0.04880657000012434,
+        "amplified_assembly": 0.02048548299990216,
+        "transpilation": 0.44250734599995667,
+        "simulation": 1.8891422649999186,
+        "postprocessing": 0.00029296499997144565
+      },
+      "incomplete_stages": [],
+      "compiled_size": 36765,
+      "compiled_depth": 36675,
+      "compiled_ops": {
+        "cx": 18333,
+        "ry": 9208,
+        "u": 9127,
+        "u2": 64,
+        "u3": 24,
+        "z": 4,
+        "mcx": 4,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "optimized_n10_mean_k0.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 10,
+        "segments": 1024,
+        "kind": "mean",
+        "power": 0,
+        "shots": 2000,
+        "implementation": "optimized",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.008548250000103508,
+        "discretization": 0.11977085199987414,
+        "oracle_construction": 0.7978497499998412,
+        "amplified_assembly": 0.001027768999847467,
+        "transpilation": 0.23207397100009075,
+        "simulation": 0.16190677200006576,
+        "postprocessing": 0.00041059000000132073
+      },
+      "incomplete_stages": [],
+      "compiled_size": 3574,
+      "compiled_depth": 3564,
+      "compiled_ops": {
+        "cx": 2037,
+        "u": 1023,
+        "ry": 513,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "optimized_n10_mean_k8.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 10,
+        "segments": 1024,
+        "kind": "mean",
+        "power": 8,
+        "shots": 2000,
+        "implementation": "optimized",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.007169110999939221,
+        "discretization": 0.12159336800004894,
+        "oracle_construction": 0.6626313719998507,
+        "grover_construction": 0.04040074399995319,
+        "amplified_assembly": 0.025459464000050502,
+        "transpilation": 0.468315875999906,
+        "simulation": 3.2145719170000575,
+        "postprocessing": 0.0012001319998944382
+      },
+      "incomplete_stages": [],
+      "compiled_size": 60758,
+      "compiled_depth": 60588,
+      "compiled_ops": {
+        "cx": 34629,
+        "u": 17231,
+        "ry": 8705,
+        "u2": 128,
+        "u3": 48,
+        "z": 8,
+        "mcx": 8,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "optimized_n8_cdf_k4.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 8,
+        "segments": 256,
+        "kind": "cdf",
+        "power": 4,
+        "shots": 2000,
+        "implementation": "optimized",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.0118212869999752,
+        "discretization": 0.14661578300001565,
+        "oracle_construction": 0.23687274799999614,
+        "grover_construction": 0.005231239000067944,
+        "amplified_assembly": 0.044726158000003124,
+        "transpilation": 0.24983796199990138,
+        "simulation": 0.21954252000000452,
+        "postprocessing": 0.0031723050001346564
+      },
+      "incomplete_stages": [],
+      "compiled_size": 4666,
+      "compiled_depth": 4473,
+      "compiled_ops": {
+        "cx": 2223,
+        "u": 2222,
+        "x": 95,
+        "u2": 56,
+        "mcx": 31,
+        "u3": 25,
+        "ccx": 9,
+        "z": 4,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "optimized_n8_excess_k4.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 8,
+        "segments": 256,
+        "kind": "excess",
+        "power": 4,
+        "shots": 2000,
+        "implementation": "optimized",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.0063836150000042835,
+        "discretization": 0.14221198700010973,
+        "oracle_construction": 0.21592824100002872,
+        "grover_construction": 0.017663373999994292,
+        "amplified_assembly": 0.004841494000174862,
+        "transpilation": 0.20646566899995378,
+        "simulation": 0.4702694770001017,
+        "postprocessing": 0.00026756200009003805
+      },
+      "incomplete_stages": [],
+      "compiled_size": 9135,
+      "compiled_depth": 9063,
+      "compiled_ops": {
+        "cx": 4527,
+        "ry": 2296,
+        "u": 2231,
+        "u2": 48,
+        "u3": 24,
+        "z": 4,
+        "mcx": 4,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "optimized_n8_mean_k0.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 8,
+        "segments": 256,
+        "kind": "mean",
+        "power": 0,
+        "shots": 2000,
+        "implementation": "optimized",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.023158083999987866,
+        "discretization": 0.17434399900002973,
+        "oracle_construction": 0.28725365200011765,
+        "amplified_assembly": 0.00035199800004193094,
+        "transpilation": 0.22798177699996813,
+        "simulation": 0.07702227400000083,
+        "postprocessing": 0.0005686800000148651
+      },
+      "incomplete_stages": [],
+      "compiled_size": 888,
+      "compiled_depth": 880,
+      "compiled_ops": {
+        "cx": 503,
+        "u": 255,
+        "ry": 129,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    },
+    {
+      "name": "optimized_n8_mean_k8.jsonl",
+      "status": "completed",
+      "parameters": {
+        "qubits": 8,
+        "segments": 256,
+        "kind": "mean",
+        "power": 8,
+        "shots": 2000,
+        "implementation": "optimized",
+        "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+        "git_dirty": true,
+        "input_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649"
+      },
+      "phase_seconds": {
+        "load": 0.009241677000090931,
+        "discretization": 0.14577738799994222,
+        "oracle_construction": 0.2354169139998703,
+        "grover_construction": 0.014341931999979352,
+        "amplified_assembly": 0.012835673999916253,
+        "transpilation": 0.2629276509999272,
+        "simulation": 0.7414303380001002,
+        "postprocessing": 0.0005819340001380624
+      },
+      "incomplete_stages": [],
+      "compiled_size": 15096,
+      "compiled_depth": 14960,
+      "compiled_ops": {
+        "cx": 8551,
+        "u": 4207,
+        "ry": 2177,
+        "u2": 96,
+        "u3": 48,
+        "z": 8,
+        "mcx": 8,
+        "measure": 1
+      },
+      "actual_shots": 2000,
+      "truncated_last_event": false
+    }
+  ],
+  "initial_optimized_runs": [
+    {
+      "manifest": "n10_1024_50k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 18.130373290001216,
+        "oracle_construction": 17.24993396500031,
+        "state_preparation": 0,
+        "grover_construction": 0.5065883559996109,
+        "transpile": 4.811904009999807,
+        "simulation_and_job": 11.913821635999739,
+        "postprocessing": 0.01984760399886909,
+        "cache_key": 0.605107982000618,
+        "cache_hits": 3,
+        "cache_misses": 26,
+        "cache_evictions": 0,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 3.2934452359997977
+      },
+      "runtime_s": 38.77449975800005,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 50000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 10,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 1024
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.8,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 29,
+      "validated_returned_shots": 50000,
+      "validated_weighted_a_calls": 118000,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 35750.43512634781,
+          "var_classical": 144814.2957796399,
+          "var_quantum": 152067.12932544074,
+          "tvar_classical": 230084.8583443932,
+          "tvar_quantum": 237502.67569909093
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 35750.43512634781,
+          "var_classical": 250259.33733012908,
+          "var_quantum": 250259.33733012908,
+          "tvar_classical": 373815.2129161151,
+          "tvar_quantum": 356103.26863596984
+        }
+      ]
+    },
+    {
+      "manifest": "n10_64_20k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 27.022527027000024,
+        "oracle_construction": 26.31768056499982,
+        "state_preparation": 0,
+        "grover_construction": 0.6049879930001225,
+        "transpile": 6.124833227000636,
+        "simulation_and_job": 4.5124065469995,
+        "postprocessing": 0.00984622200053309,
+        "cache_key": 0.4075223779998396,
+        "cache_hits": 3,
+        "cache_misses": 23,
+        "cache_evictions": 0,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 2.233915651999496
+      },
+      "runtime_s": 40.31105105300003,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 20000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 10,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 26,
+      "validated_returned_shots": 20000,
+      "validated_weighted_a_calls": 25600,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 36273.47943193055,
+          "var_classical": 144814.2957796399,
+          "var_quantum": 144256.385506886,
+          "tvar_classical": 230084.8583443932,
+          "tvar_quantum": 224237.58278048094
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 36273.47943193055,
+          "var_classical": 250259.33733012908,
+          "var_quantum": 254722.61951216037,
+          "tvar_classical": 373815.2129161151,
+          "tvar_quantum": 315991.91379570885
+        }
+      ]
+    },
+    {
+      "manifest": "n10_64_80k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 18.675626290000764,
+        "oracle_construction": 17.52183557500007,
+        "state_preparation": 0,
+        "grover_construction": 0.4122227150000981,
+        "transpile": 21.816235465998943,
+        "simulation_and_job": 23.675357976998157,
+        "postprocessing": 0.03114492400004565,
+        "cache_key": 1.8031177360010133,
+        "cache_hits": 6,
+        "cache_misses": 49,
+        "cache_evictions": 23,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 9.339145763000943
+      },
+      "runtime_s": 75.34062815599987,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 80000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 10,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 55,
+      "validated_returned_shots": 74000,
+      "validated_weighted_a_calls": 250800,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 144814.2957796399,
+          "var_quantum": 147603.84714340945,
+          "tvar_classical": 230084.8583443932,
+          "tvar_quantum": 230879.9812218771
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 250259.33733012908,
+          "var_quantum": 250259.33733012908,
+          "tvar_classical": 373815.2129161151,
+          "tvar_quantum": 376289.19634562597
+        }
+      ]
+    },
+    {
+      "manifest": "n6_64_20k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 1.06894223000063,
+        "oracle_construction": 0.9930852469999536,
+        "state_preparation": 0,
+        "grover_construction": 0.047530021000511624,
+        "transpile": 3.1588526099997125,
+        "simulation_and_job": 0.3057418339999458,
+        "postprocessing": 0.00461297299943908,
+        "cache_key": 0.02822631300023204,
+        "cache_hits": 3,
+        "cache_misses": 15,
+        "cache_evictions": 0,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 0.5076555690002351
+      },
+      "runtime_s": 5.0740315290001945,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 20000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 6,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 18,
+      "validated_returned_shots": 20000,
+      "validated_weighted_a_calls": 25600,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 36423.82212976423,
+          "mean_quantum": 36273.47943193055,
+          "var_classical": 147324.8920070325,
+          "var_quantum": 147324.8920070325,
+          "tvar_classical": 230883.30233991862,
+          "tvar_quantum": 217212.1553033284
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 36423.82212976423,
+          "mean_quantum": 36273.47943193055,
+          "var_classical": 254443.6643757834,
+          "var_quantum": 254443.6643757834,
+          "tvar_classical": 375409.23314875,
+          "tvar_quantum": 428193.166382035
+        }
+      ]
+    },
+    {
+      "manifest": "n6_64_80k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 1.1053009549996204,
+        "oracle_construction": 0.9173016930003541,
+        "state_preparation": 0,
+        "grover_construction": 0.05630112599965287,
+        "transpile": 5.355307326000229,
+        "simulation_and_job": 1.8995180289994096,
+        "postprocessing": 0.020522957999673963,
+        "cache_key": 0.1317278400001669,
+        "cache_hits": 6,
+        "cache_misses": 33,
+        "cache_evictions": 1,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 0.820524020000903
+      },
+      "runtime_s": 9.332901128000003,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 80000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 6,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 39,
+      "validated_returned_shots": 74000,
+      "validated_weighted_a_calls": 282800,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 36423.82212976423,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 147324.8920070325,
+          "var_quantum": 147324.8920070325,
+          "tvar_classical": 230883.30233991862,
+          "tvar_quantum": 230454.2461229121
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 36423.82212976423,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 254443.6643757834,
+          "var_quantum": 254443.6643757834,
+          "tvar_classical": 375409.23314875,
+          "tvar_quantum": 374400.4103835748
+        }
+      ]
+    },
+    {
+      "manifest": "n8_256_60k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 5.140629234000244,
+        "oracle_construction": 4.816058925000789,
+        "state_preparation": 0,
+        "grover_construction": 0.12450946299986754,
+        "transpile": 7.805368633000398,
+        "simulation_and_job": 4.370497220001198,
+        "postprocessing": 0.018398673000092458,
+        "cache_key": 0.3642926970012468,
+        "cache_hits": 4,
+        "cache_misses": 41,
+        "cache_evictions": 9,
+        "cdf_spec_reuses": 2,
+        "unattributed_wall_s": 1.7501738239966471
+      },
+      "runtime_s": 19.449360280999827,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 60000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 256
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 45,
+      "validated_returned_shots": 58000,
+      "validated_weighted_a_calls": 164400,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 141745.7892794934,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 229053.85872268322
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 372762.292596356
+        }
+      ]
+    },
+    {
+      "manifest": "n8_256_60k_cacheoff.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 5.724823255999354,
+        "oracle_construction": 5.341762293001011,
+        "state_preparation": 0,
+        "grover_construction": 0.17355164499940656,
+        "transpile": 11.020513874000244,
+        "simulation_and_job": 5.120587677001822,
+        "postprocessing": 0.0262739230004172,
+        "cache_key": 0.0,
+        "cache_hits": 0,
+        "cache_misses": 45,
+        "cache_evictions": 0,
+        "cdf_spec_reuses": 2,
+        "unattributed_wall_s": 2.1887283699982163
+      },
+      "runtime_s": 24.080927100000054,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 0,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 60000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 256
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 45,
+      "validated_returned_shots": 58000,
+      "validated_weighted_a_calls": 164400,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 141745.7892794934,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 229053.85872268322
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 372762.292596356
+        }
+      ]
+    },
+    {
+      "manifest": "n8_2_60k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 5.407170635000057,
+        "oracle_construction": 5.113156644000128,
+        "state_preparation": 0,
+        "grover_construction": 0.12540241600004265,
+        "transpile": 13.128436269000304,
+        "simulation_and_job": 4.712761164999847,
+        "postprocessing": 0.02387927600011608,
+        "cache_key": 0.4341729410011794,
+        "cache_hits": 4,
+        "cache_misses": 41,
+        "cache_evictions": 9,
+        "cdf_spec_reuses": 2,
+        "unattributed_wall_s": 2.2058412609983407
+      },
+      "runtime_s": 25.912261546999844,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 60000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 2
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 45,
+      "validated_returned_shots": 58000,
+      "validated_weighted_a_calls": 164400,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 144635.16382323485,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 141745.7892794934,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 242406.71717385467
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 144635.16382323485,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 361749.3120585205
+        }
+      ]
+    },
+    {
+      "manifest": "n8_64_20k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 4.859058718000597,
+        "oracle_construction": 4.68015065800023,
+        "state_preparation": 0,
+        "grover_construction": 0.1403299720002451,
+        "transpile": 3.6047766690001026,
+        "simulation_and_job": 1.0296279920007692,
+        "postprocessing": 0.006921768999291089,
+        "cache_key": 0.09122866099983185,
+        "cache_hits": 3,
+        "cache_misses": 19,
+        "cache_evictions": 0,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 0.6348171409993029
+      },
+      "runtime_s": 10.226430949999894,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 20000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 22,
+      "validated_returned_shots": 20000,
+      "validated_weighted_a_calls": 25600,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 36273.47943193055,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 143977.43037050904,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 222849.583605941
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 36273.47943193055,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 395133.1501072381
+        }
+      ]
+    },
+    {
+      "manifest": "n8_64_60k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 4.755005103999338,
+        "oracle_construction": 4.474912386999449,
+        "state_preparation": 0,
+        "grover_construction": 0.12493135199974859,
+        "transpile": 8.882755941999676,
+        "simulation_and_job": 3.8713746270009324,
+        "postprocessing": 0.0174987290001809,
+        "cache_key": 0.35591263800097295,
+        "cache_hits": 4,
+        "cache_misses": 41,
+        "cache_evictions": 9,
+        "cdf_spec_reuses": 2,
+        "unattributed_wall_s": 1.8502167339988773
+      },
+      "runtime_s": 19.732763773999977,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 60000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 45,
+      "validated_returned_shots": 58000,
+      "validated_weighted_a_calls": 164400,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 141745.7892794934,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 229837.43172720302
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 372762.292596356
+        }
+      ]
+    },
+    {
+      "manifest": "n8_64_80k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 5.071489382000436,
+        "oracle_construction": 4.705052355999669,
+        "state_preparation": 0,
+        "grover_construction": 0.15087298499997814,
+        "transpile": 8.65349505600102,
+        "simulation_and_job": 6.25509995000084,
+        "postprocessing": 0.01727015400001619,
+        "cache_key": 0.5638187470003686,
+        "cache_hits": 6,
+        "cache_misses": 41,
+        "cache_evictions": 9,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 2.5235089849973065
+      },
+      "runtime_s": 23.084682273999988,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 80000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "279d881a32a1a4ca8c962680162b2ca9f0338486",
+      "git_dirty": true,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 47,
+      "validated_returned_shots": 74000,
+      "validated_weighted_a_calls": 266800,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 146209.0714615247,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 231887.501188569
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 371086.7169374365
+        }
+      ]
+    }
+  ],
+  "shared_preparation_runs": [
+    {
+      "manifest": "forced_interrupt.csv.manifest.jsonl",
+      "status": "started",
+      "timing_record": {
+        "construction": 0.1396232169997802,
+        "oracle_construction": 0.0038748159997794573,
+        "state_preparation": 0.11812013700000534,
+        "grover_construction": 0.013704351000114912,
+        "transpile": 0.611887182999908,
+        "simulation_and_job": 0.07619812999973874,
+        "postprocessing": 0.000731054000198128,
+        "cache_key": 0.013058175999958621,
+        "cache_hits": 0,
+        "cache_misses": 2,
+        "cache_evictions": 0,
+        "cdf_spec_reuses": 0
+      },
+      "runtime_s": null,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 20000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 6,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "97dfa3ebb1e0c2bcc77e5dd5711137f29854fc9a",
+      "git_dirty": false,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 2,
+      "validated_returned_shots": 4000,
+      "validated_weighted_a_calls": 8000,
+      "unknown_calls": [
+        {
+          "call_id": "242f1752-3627-4849-a26f-c9bd4513f2b3",
+          "stage": "var_cdf",
+          "requested_shots": 933,
+          "k": 0,
+          "consumption": "unknown"
+        }
+      ],
+      "truncated_last_event": false
+    },
+    {
+      "manifest": "n10_1024_50k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 2.3369839590002357,
+        "oracle_construction": 0.166324796000481,
+        "state_preparation": 0.9329518240001562,
+        "grover_construction": 0.8298195189997841,
+        "transpile": 6.714525823000713,
+        "simulation_and_job": 10.782108361999235,
+        "postprocessing": 0.013078698000299482,
+        "cache_key": 0.7105615619996115,
+        "cache_hits": 3,
+        "cache_misses": 26,
+        "cache_evictions": 0,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 3.7080479369999466
+      },
+      "runtime_s": 24.26530634100004,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 50000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 10,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 1024
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.8,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "97dfa3ebb1e0c2bcc77e5dd5711137f29854fc9a",
+      "git_dirty": false,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 29,
+      "validated_returned_shots": 50000,
+      "validated_weighted_a_calls": 118000,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 35750.43512634781,
+          "var_classical": 144814.2957796399,
+          "var_quantum": 152067.12932544074,
+          "tvar_classical": 230084.8583443932,
+          "tvar_quantum": 237502.67569909093
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 35750.43512634781,
+          "var_classical": 250259.33733012908,
+          "var_quantum": 250259.33733012908,
+          "tvar_classical": 373815.2129161151,
+          "tvar_quantum": 356103.26863596984
+        }
+      ]
+    },
+    {
+      "manifest": "n10_64_80k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 1.931628493000062,
+        "oracle_construction": 0.07178160100011155,
+        "state_preparation": 0.7002992729999278,
+        "grover_construction": 0.646766763000187,
+        "transpile": 21.75847205600121,
+        "simulation_and_job": 23.746233912998377,
+        "postprocessing": 0.025889147000270896,
+        "cache_key": 1.5926387079989581,
+        "cache_hits": 6,
+        "cache_misses": 49,
+        "cache_evictions": 23,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 8.276413856001227
+      },
+      "runtime_s": 57.331276173000106,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 80000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 10,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 64
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "97dfa3ebb1e0c2bcc77e5dd5711137f29854fc9a",
+      "git_dirty": false,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 55,
+      "validated_returned_shots": 74000,
+      "validated_weighted_a_calls": 250800,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 144814.2957796399,
+          "var_quantum": 147603.84714340945,
+          "tvar_classical": 230084.8583443932,
+          "tvar_quantum": 230879.9812218771
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 36420.36553521117,
+          "var_classical": 250259.33733012908,
+          "var_quantum": 250259.33733012908,
+          "tvar_classical": 373815.2129161151,
+          "tvar_quantum": 376289.19634562597
+        }
+      ]
+    },
+    {
+      "manifest": "n8_256_60k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 1.05366990200082,
+        "oracle_construction": 0.03861822800013215,
+        "state_preparation": 0.5698883199997908,
+        "grover_construction": 0.20391860100039594,
+        "transpile": 9.850626381000666,
+        "simulation_and_job": 4.839341032999982,
+        "postprocessing": 0.020883674999595314,
+        "cache_key": 0.40273360500009403,
+        "cache_hits": 4,
+        "cache_misses": 41,
+        "cache_evictions": 9,
+        "cdf_spec_reuses": 2,
+        "unattributed_wall_s": 2.382313061998957
+      },
+      "runtime_s": 18.549567658000115,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 60000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 256
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "97dfa3ebb1e0c2bcc77e5dd5711137f29854fc9a",
+      "git_dirty": false,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 45,
+      "validated_returned_shots": 58000,
+      "validated_weighted_a_calls": 164400,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 141745.7892794934,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 229053.85872268322
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 372762.292596356
+        }
+      ]
+    },
+    {
+      "manifest": "n8_256_60k_replay.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 0.8214322350011116,
+        "oracle_construction": 0.05697390900058963,
+        "state_preparation": 0.2755195160000312,
+        "grover_construction": 0.2206762260002506,
+        "transpile": 10.144954570999516,
+        "simulation_and_job": 5.7196427609997045,
+        "postprocessing": 0.03404215999898952,
+        "cache_key": 0.5207935849998648,
+        "cache_hits": 4,
+        "cache_misses": 41,
+        "cache_evictions": 9,
+        "cdf_spec_reuses": 2,
+        "unattributed_wall_s": 2.3312885690008898
+      },
+      "runtime_s": 19.572153881000077,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 60000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 256
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "97dfa3ebb1e0c2bcc77e5dd5711137f29854fc9a",
+      "git_dirty": false,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 45,
+      "validated_returned_shots": 58000,
+      "validated_weighted_a_calls": 164400,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 141745.7892794934,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 229053.85872268322
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 372762.292596356
+        }
+      ]
+    }
+  ],
+  "final_compiler_policy_runs": [
+    {
+      "manifest": "n10_1024_50k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 2.309272257999055,
+        "oracle_construction": 0.1368921810003485,
+        "state_preparation": 0.8915685939998639,
+        "grover_construction": 0.9069238179986314,
+        "transpile": 7.249165067000376,
+        "simulation_and_job": 13.958966646999443,
+        "postprocessing": 0.015656735999527882,
+        "cache_key": 0.7630967229999897,
+        "cache_hits": 3,
+        "cache_misses": 26,
+        "cache_evictions": 0,
+        "cdf_spec_reuses": 3,
+        "unattributed_wall_s": 4.555237520001583
+      },
+      "runtime_s": 28.851394950999975,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 50000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 10,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 1024
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.8,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "1df3244a7242a53513ec1b306a78bd29903d8225",
+      "git_dirty": false,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 29,
+      "validated_returned_shots": 50000,
+      "validated_weighted_a_calls": 118000,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 35750.43512634781,
+          "var_classical": 144814.2957796399,
+          "var_quantum": 152067.12932544074,
+          "tvar_classical": 230084.8583443932,
+          "tvar_quantum": 237502.67569909093
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35732.10486899124,
+          "mean_quantum": 35750.43512634781,
+          "var_classical": 250259.33733012908,
+          "var_quantum": 250259.33733012908,
+          "tvar_classical": 373815.2129161151,
+          "tvar_quantum": 356103.26863596984
+        }
+      ]
+    },
+    {
+      "manifest": "n8_256_60k.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 0.7903054630003226,
+        "oracle_construction": 0.04148739199990814,
+        "state_preparation": 0.27608617100008814,
+        "grover_construction": 0.19342536400017707,
+        "transpile": 9.527910699999211,
+        "simulation_and_job": 4.86586863000025,
+        "postprocessing": 0.029326981000622254,
+        "cache_key": 0.5171143439993102,
+        "cache_hits": 4,
+        "cache_misses": 41,
+        "cache_evictions": 9,
+        "cdf_spec_reuses": 2,
+        "unattributed_wall_s": 2.2396260230002554
+      },
+      "runtime_s": 17.97015214099997,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 60000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 256
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "1df3244a7242a53513ec1b306a78bd29903d8225",
+      "git_dirty": false,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 45,
+      "validated_returned_shots": 58000,
+      "validated_weighted_a_calls": 164400,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 141745.7892794934,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 229053.85872268322
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 372762.292596356
+        }
+      ]
+    },
+    {
+      "manifest": "n8_256_60k_replay.csv.manifest.jsonl",
+      "status": "completed",
+      "timing_record": {
+        "construction": 0.6631242949997613,
+        "oracle_construction": 0.0534664680003516,
+        "state_preparation": 0.2236063830000603,
+        "grover_construction": 0.15998112599959313,
+        "transpile": 9.057023205000178,
+        "simulation_and_job": 5.48832021599992,
+        "postprocessing": 0.03267358400012199,
+        "cache_key": 0.43645889200001875,
+        "cache_hits": 4,
+        "cache_misses": 41,
+        "cache_evictions": 9,
+        "cdf_spec_reuses": 2,
+        "unattributed_wall_s": 1.993172240999911
+      },
+      "runtime_s": 17.67077243299991,
+      "config": {
+        "ae": {
+          "alpha_confidence": 0.05,
+          "epsilon_target": null,
+          "grover_mle_grid_size": 2000,
+          "grover_powers": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "method": "grover_mle"
+        },
+        "backend": {
+          "compile_cache_size": 32,
+          "provider": "aer",
+          "qr_backend_name": null,
+          "qr_workspace": null,
+          "transpile_optimization_level": 1
+        },
+        "bounds": {
+          "clip_percentiles": [
+            0.1,
+            99.9
+          ],
+          "epsilon": 1e-12,
+          "strategy": "data_driven_clipped"
+        },
+        "budget": {
+          "allocation": "flat",
+          "max_circuit_calls": 100,
+          "seed": 7,
+          "shots_per_call": 2000,
+          "total_shots": 60000
+        },
+        "diagnostics": {
+          "return_circuits": false,
+          "return_histograms": true,
+          "return_runtime_breakdown": true
+        },
+        "discretization": {
+          "method": "uniform_bins",
+          "n_index_qubits": 8,
+          "value_repr": "midpoint"
+        },
+        "value_encoding": {
+          "circuit_implementation": "optimized",
+          "method": "piecewise_prefix",
+          "n_segments": 256
+        },
+        "var_search": {
+          "max_iters": 32,
+          "method": "bisection_index",
+          "shots_fraction_of_total": 0.7,
+          "target_bin_resolution": 1
+        }
+      },
+      "git_commit": "1df3244a7242a53513ec1b306a78bd29903d8225",
+      "git_dirty": false,
+      "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "completed_calls": 45,
+      "validated_returned_shots": 58000,
+      "validated_weighted_a_calls": 164400,
+      "unknown_calls": [],
+      "truncated_last_event": false,
+      "numerics": [
+        {
+          "alpha": 0.95,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 143977.43037050904,
+          "var_quantum": 141745.7892794934,
+          "tvar_classical": 230276.30106041284,
+          "tvar_quantum": 229053.85872268322
+        },
+        {
+          "alpha": 0.99,
+          "mean_classical": 35776.57343990666,
+          "mean_quantum": 35761.9430347448,
+          "var_classical": 251096.20273925996,
+          "var_quantum": 251096.20273925996,
+          "tvar_classical": 374141.6317575843,
+          "tvar_quantum": 372762.292596356
+        }
+      ]
+    }
+  ]
+}

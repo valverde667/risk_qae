@@ -36,6 +36,30 @@ def _apply_mark_for_index(qc, index_qubits, flag_qubit, i: int) -> None:
         qc.x(q)
 
 
+def _mark_interval(qc, index_qubits, flag, start, end):
+    """XOR flag on a half-open dyadic cover of [start, end)."""
+    while start < end:
+        remaining = end - start
+        max_size = 1 << (remaining.bit_length()-1)
+        alignment = (start & -start) if start else max_size
+        size = min(max_size, alignment)
+        free = size.bit_length()-1
+        controls = index_qubits[free:]
+        zeros = [q for bit,q in enumerate(controls,start=free)
+                 if ((start >> bit)&1) == 0]
+        for q in zeros:
+            qc.x(q)
+        if not controls:
+            qc.x(flag)
+        elif len(controls) == 1:
+            qc.cx(controls[0], flag)
+        else:
+            qc.mcx(controls, flag)
+        for q in zeros:
+            qc.x(q)
+        start += size
+
+
 def build_indicator_leq_index(
     n_index_qubits: int,
     k: int,
@@ -55,7 +79,8 @@ def build_indicator_leq_index(
     k:
         Threshold index (inclusive).
     method:
-        - "auto": attempt to use Qiskit library integer comparator; fallback to naive enumeration.
+        - "auto" or "dyadic": exact disjoint prefix cover.
+        - "legacy": attempt library comparator; fallback to enumeration.
         - "naive_enumeration": mark all basis states i<=k with multi-controlled-X
 
     Notes
@@ -76,7 +101,13 @@ def build_indicator_leq_index(
     index_qubits = list(qc.qubits[:n_index_qubits])
     flag = qc.qubits[n_index_qubits]
 
-    if method in ("auto", "library"):
+    if method in ("auto", "dyadic"):
+        _mark_interval(qc, index_qubits, flag, 0, k+1)
+        return CircuitArtifact(circuit=qc, objective_qubits=(n_index_qubits,), ancilla_qubits=(),
+                               metadata={"k":k, "relation":"<=", "method":"dyadic"})
+    if method not in ("legacy", "library", "naive_enumeration"):
+        raise ValueError("unknown indicator method")
+    if method in ("legacy", "library"):
         # Best-effort: use Qiskit's arithmetic comparator if present.
         try:
             from qiskit.circuit.library.arithmetic import IntegerComparator  # type: ignore
@@ -129,11 +160,15 @@ def build_indicator_geq_index(
     index_qubits = list(qc.qubits[:n_index_qubits])
     flag = qc.qubits[n_index_qubits]
 
-    # For now, reuse naive enumeration (good enough for low n).
+    if method in ("auto", "dyadic"):
+        _mark_interval(qc, index_qubits, flag, k, n_states)
+        return CircuitArtifact(circuit=qc, objective_qubits=(n_index_qubits,), ancilla_qubits=(),
+                               metadata={"k":k, "relation":">=", "method":"dyadic"})
+    # Explicit legacy retains naive enumeration.
     # Library comparator support can be added later (v2).
-    if method not in ("auto", "naive_enumeration"):
+    if method not in ("legacy", "naive_enumeration"):
         raise ValueError(
-            "Only method='auto' or 'naive_enumeration' is supported in v0.1."
+            "Unknown indicator method."
         )
 
     for i in _indices_geq(k, n_states):

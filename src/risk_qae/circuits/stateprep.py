@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Sequence
+from hashlib import sha256
 
 import numpy as np
 
@@ -15,6 +16,26 @@ def _require_qiskit() -> None:
             "Qiskit is required for circuit construction. Install with: "
             "pip install 'risk_qae[quantum]'"
         ) from exc
+
+
+def _normalized_pmf(pmf):
+    p = np.asarray(pmf, dtype=float)
+    if p.ndim != 1:
+        raise ValueError("pmf must be a 1D sequence.")
+    if np.any(p < 0):
+        raise ValueError("pmf must be non-negative.")
+    s = float(p.sum())
+    if not np.isfinite(s) or s <= 0:
+        raise ValueError("pmf must have a positive, finite sum.")
+    p = p / s
+
+    return p
+
+
+def state_preparation_fingerprint(pmf) -> str:
+    """Fingerprint normalized probabilities in canonical float64 little-endian order."""
+    p = _normalized_pmf(pmf)
+    return sha256(np.asarray(p,dtype="<f8").tobytes(order="C")).hexdigest()
 
 
 def build_state_preparation(
@@ -50,15 +71,7 @@ def build_state_preparation(
     from qiskit.circuit import QuantumCircuit
     from qiskit.circuit.library import StatePreparation
 
-    p = np.asarray(pmf, dtype=float)
-    if p.ndim != 1:
-        raise ValueError("pmf must be a 1D sequence.")
-    if np.any(p < 0):
-        raise ValueError("pmf must be non-negative.")
-    s = float(p.sum())
-    if not np.isfinite(s) or s <= 0:
-        raise ValueError("pmf must have a positive, finite sum.")
-    p = p / s
+    p = _normalized_pmf(pmf)
 
     amps = np.sqrt(p).astype(complex)
     n = int(np.log2(len(amps)))
@@ -76,5 +89,6 @@ def build_state_preparation(
         circuit=qc,
         objective_qubits=(),
         ancilla_qubits=(),
-        metadata={"method": method, "n": n},
+        metadata={"method": method, "n": n,
+                  "pmf_sha256": state_preparation_fingerprint(pmf)},
     )

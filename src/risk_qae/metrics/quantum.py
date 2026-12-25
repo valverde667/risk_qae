@@ -1,22 +1,33 @@
+"""Histogram-preserving, shots-budgeted mean, quantile and expected shortfall.
+
+All three metrics target the representative-valued PMF used by the oracles.
+For a fixed estimated threshold q, q + E[(X-q)+]/(1-alpha) is the convex
+expected-shortfall objective; it equals ES when q is a true alpha quantile.
+"""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field, replace
+from hashlib import sha256
+import math
+from time import perf_counter
 from typing import Any
 
 import numpy as np
 
+from ..ae.accounting import resource_stage, resource_timing
 from ..ae.budgeted_ae import BudgetedAERunner
 from ..ae.grover_mle import GroverMLEAERunner
 from ..backends.factory import get_backend
 from ..config import RiskQAEConfig
 from ..discretization.histogram import HistogramDiscretizer
 from ..types import BackendHandle, LossData
+from ..circuits.stateprep import build_state_preparation
 from ..circuits.problems import (
     build_cdf_problem,
     build_mean_problem,
-    build_tail_prob_problem,
-    build_tail_scaled_component_problem,
+    build_positive_excess_problem,
 )
+from .classical import classical_var, classical_tvar
 
 
 @dataclass(frozen=True)
@@ -46,16 +57,13 @@ class TVaRResult:
     var_used: float
     tail_prob: float
     tail_mean_numerator: float
-
     tail_prob_shots_used: int
     tail_prob_circuits_run: int
     tail_component_shots_used: int
     tail_component_circuits_run: int
-
-    # Existing totals (includes VaR + both TVaR components)
+    # Includes VaR work; top-level pipeline must not count VaR twice.
     shots_used: int
     circuits_run: int
-
     diagnostics: dict[str, Any]
 
 
@@ -68,413 +76,306 @@ class RiskMeasuresResult:
     total_circuits_run: int
     discretization_summary: dict[str, Any]
     config_frozen: dict[str, Any]
+    resource_accounting: dict[str, Any] = field(default_factory=dict)
 
 
-def estimate_mean(
-    data: LossData,
-    *,
-    config: RiskQAEConfig | None = None,
-    backend: BackendHandle | None = None,
-) -> MeanResult:
-    """Estimate E[X] for a loss distribution using shots-budgeted execution."""
-
-    cfg = config or RiskQAEConfig()
-    dist = _discretize(data, cfg)
-    bh = backend or get_backend(cfg.backend)
-
-    runner = _get_ae_runner(cfg)
-    problem = build_mean_problem(dist, value_encoding=cfg.value_encoding)
-    res = runner.run(
-        problem,
-        budget=cfg.budget,
-        backend=bh,
-        epsilon_target=cfg.ae.epsilon_target,
-        alpha_confidence=cfg.ae.alpha_confidence,
-    )
-    return MeanResult(
-        mean=float(res.estimate),
-        mean_ci=res.ci,
-        shots_used=int(res.shots_used),
-        circuits_run=int(res.circuits_run),
-        diagnostics=dict(res.diagnostics or {}),
-    )
-
-
-def estimate_var(
-    data: LossData,
-    alpha: float,
-    *,
-    config: RiskQAEConfig | None = None,
-    backend: BackendHandle | None = None,
-) -> VaRResult:
-    """Estimate VaR_alpha for a loss distribution via bisection on the discretized index."""
-
-    if not (0.0 < float(alpha) < 1.0):
+def _alpha(alpha):
+    a = float(alpha)
+    if not 0 < a < 1:
         raise ValueError("alpha must be in (0,1)")
-
-    cfg = config or RiskQAEConfig()
-    dist = _discretize(data, cfg)
-    bh = backend or get_backend(cfg.backend)
-
-    # Allocate a slice of the total budget to VaR bisection.
-    total = int(cfg.budget.total_shots)
-    var_budget_shots = max(
-        1, int(total * float(cfg.var_search.shots_fraction_of_total))
-    )
-    per_call = int(cfg.budget.shots_per_call)
-    max_calls = int(cfg.budget.max_circuit_calls)
-
-    # Reserve shots per bisection step.
-    max_iters = int(cfg.var_search.max_iters)
-    shots_per_step = max(1, var_budget_shots // max(1, max_iters))
-
-    runner = _get_ae_runner(cfg)
-
-    n = dist.pmf.size
-
-    lo = 0
-    hi = n - 1
-    iters = 0
-    shots_used = 0
-    circuits_run = 0
-    trace: list[dict[str, Any]] = []
-
-    # Bisection on the bin index k such that P(I <= k) >= alpha.
-    while (hi - lo) > int(cfg.var_search.target_bin_resolution) and iters < max_iters:
-        mid = (lo + hi) // 2
-        b = cfg.budget
-        step_budget = type(b)(
-            total_shots=shots_per_step,
-            shots_per_call=min(per_call, shots_per_step),
-            allocation=b.allocation,
-            max_circuit_calls=min(max_calls, 5),
-            seed=b.seed,
-        )
-
-        prob_spec = build_cdf_problem(dist, mid)
-        ae = runner.run(
-            prob_spec,
-            budget=step_budget,
-            backend=bh,
-            epsilon_target=cfg.ae.epsilon_target,
-            alpha_confidence=cfg.ae.alpha_confidence,
-        )
-        cdf_est = float(ae.estimate)
-
-        shots_used += int(ae.shots_used)
-        circuits_run += int(ae.circuits_run)
-        trace.append(
-            {
-                "k": mid,
-                "cdf_est": cdf_est,
-                "ci": ae.ci,
-                "shots": ae.shots_used,
-                "ae_diag": dict(ae.diagnostics or {}),
-            }
-        )
-
-        # ------------------------------------------------------------------
-        # CI-aware bisection decision (conservative near the quantile)
-        #
-        # We want the smallest k such that CDF(k) >= alpha.
-        # If the CI straddles alpha, treat as "below" and move right.
-        # This prevents noisy underestimates near alpha from pushing VaR too low.
-        # ------------------------------------------------------------------
-        if ae.ci is not None:
-            ci_lo, ci_hi = float(ae.ci[0]), float(ae.ci[1])
-
-            if ci_lo >= float(alpha):
-                # Confidently above alpha -> move left (try smaller k)
-                hi = mid
-            elif ci_hi < float(alpha):
-                # Confidently below alpha -> move right
-                lo = mid + 1
-            else:
-                # Ambiguous -> fall back to point estimate direction (prevents systematic overshoot)
-                if cdf_est >= float(alpha):
-                    hi = mid
-                else:
-                    lo = mid + 1
-        else:
-            # No CI available -> fallback to point estimate
-            if cdf_est >= float(alpha):
-                hi = mid
-            else:
-                lo = mid + 1
-
-        iters += 1
-
-    k_star = max(0, min(hi, n - 1))
-    var_t = float(dist.bin_edges[k_star + 1])  # conservative: upper edge
-    bracket = (float(dist.bin_edges[k_star]), float(dist.bin_edges[k_star + 1]))
-
-    return VaRResult(
-        alpha=float(alpha),
-        var=var_t,
-        var_bin_index=int(k_star),
-        bracket=bracket,
-        shots_used=shots_used,
-        circuits_run=circuits_run,
-        diagnostics={"bisection_trace": trace, "iters": iters},
-    )
+    return a
 
 
-def estimate_tvar(
-    data: LossData,
-    alpha: float,
-    *,
-    config: RiskQAEConfig | None = None,
-    backend: BackendHandle | None = None,
-    var_result: VaRResult | None = None,
-) -> TVaRResult:
-    """Estimate TVaR_alpha = E[X | X >= VaR_alpha] for a loss distribution."""
+def _budget(cfg, shots, calls):
+    if shots < 1 or calls < 1:
+        raise ValueError("positive shot and circuit budget required")
+    return replace(cfg, budget=replace(cfg.budget,total_shots=int(shots),
+                          shots_per_call=min(int(cfg.budget.shots_per_call),int(shots)),
+                          max_circuit_calls=int(calls)))
 
-    cfg = config or RiskQAEConfig()
-    dist = _discretize(data, cfg)
-    bh = backend or get_backend(cfg.backend)
 
-    # If VaR isn't provided, compute it first under this config/budget.
-    vr = var_result or estimate_var(data, alpha, config=cfg, backend=bh)
-    k = int(vr.var_bin_index)
-
-    # Remaining budget after (optional) VaR.
-    total = int(cfg.budget.total_shots)
-    remain = max(1, total - int(vr.shots_used))
-    shots_each = max(1, remain // 2)
-
+def _validate(cfg):
     b = cfg.budget
-    step_budget = type(b)(
-        total_shots=shots_each,
-        shots_per_call=min(int(b.shots_per_call), shots_each),
-        allocation=b.allocation,
-        max_circuit_calls=int(b.max_circuit_calls),
-        seed=b.seed,
-    )
-    runner = _get_ae_runner(cfg)
-
-    # --- tail probability ---
-    tail_prob_spec = build_tail_prob_problem(dist, k)
-    tail_prob_ae = runner.run(
-        tail_prob_spec,
-        budget=step_budget,
-        backend=bh,
-        epsilon_target=cfg.ae.epsilon_target,
-        alpha_confidence=cfg.ae.alpha_confidence,
-    )
-    tail_prob = float(tail_prob_ae.estimate)
-
-    # per-component usage
-    tail_prob_shots_used = int(tail_prob_ae.shots_used)
-    tail_prob_circuits_run = int(tail_prob_ae.circuits_run)
-
-    # --- tail scaled component ---
-    tail_comp_spec = build_tail_scaled_component_problem(
-        dist, k, value_encoding=cfg.value_encoding
-    )
-    tail_comp_ae = runner.run(
-        tail_comp_spec,
-        budget=step_budget,
-        backend=bh,
-        epsilon_target=cfg.ae.epsilon_target,
-        alpha_confidence=cfg.ae.alpha_confidence,
-    )
-    tail_scaled_component = float(tail_comp_ae.estimate)
-
-    # per-component usage
-    tail_component_shots_used = int(tail_comp_ae.shots_used)
-    tail_component_circuits_run = int(tail_comp_ae.circuits_run)
-
-    # --- reconstruct tail numerator in loss units ---
-    x_min, x_max = dist.bounds
-    denom = float(x_max - x_min)
-    tail_mean_numerator = float(x_min) * tail_prob + denom * tail_scaled_component
-
-    if tail_prob <= 0.0:
-        tvar = float(np.max(dist.bin_values))
-    else:
-        tvar = tail_mean_numerator / tail_prob
-
-    # Totals include VaR + both TVaR components
-    shots_used = int(vr.shots_used) + tail_prob_shots_used + tail_component_shots_used
-    circuits_run = (
-        int(vr.circuits_run) + tail_prob_circuits_run + tail_component_circuits_run
-    )
-
-    return TVaRResult(
-        alpha=float(alpha),
-        tvar=float(tvar),
-        var_used=float(vr.var),
-        tail_prob=float(tail_prob),
-        tail_mean_numerator=float(tail_mean_numerator),
-        # per-component usage
-        tail_prob_shots_used=tail_prob_shots_used,
-        tail_prob_circuits_run=tail_prob_circuits_run,
-        tail_component_shots_used=tail_component_shots_used,
-        tail_component_circuits_run=tail_component_circuits_run,
-        # Existing totals
-        shots_used=shots_used,
-        circuits_run=circuits_run,
-        diagnostics={
-            "tail_prob_raw": dict(tail_prob_ae.diagnostics or {}),
-            "tail_component_raw": dict(tail_comp_ae.diagnostics or {}),
-            "tail_prob_early_stop": (tail_prob_ae.diagnostics or {}).get("early_stop"),
-            "tail_component_early_stop": (tail_comp_ae.diagnostics or {}).get(
-                "early_stop"
-            ),
-            "var": dict(vr.diagnostics or {}),
-        },
-    )
+    if min(b.total_shots,b.shots_per_call,b.max_circuit_calls) < 1:
+        raise ValueError("shot/call budgets must be positive")
+    if not 0 < cfg.var_search.shots_fraction_of_total < 1:
+        raise ValueError("VaR allocation must lie in (0,1)")
+    if cfg.var_search.target_bin_resolution != 1:
+        raise ValueError("canonical quantile requires index resolution 1")
+    if cfg.value_encoding.circuit_implementation not in ("optimized", "legacy"):
+        raise ValueError("unknown circuit implementation")
+    if cfg.backend.compile_cache_size < 0:
+        raise ValueError("compile cache size must be nonnegative")
+    if cfg.var_search.max_iters < 1:
+        raise ValueError("positive bisection iteration cap required")
 
 
-def estimate_risk_measures(
-    data: LossData,
-    *,
-    alphas: list[float] | None = None,
-    config: RiskQAEConfig | None = None,
-    backend: BackendHandle | None = None,
-) -> RiskMeasuresResult:
-    """Estimate mean + (VaR, TVaR) for multiple alphas."""
-
-    cfg = config or RiskQAEConfig()
-    dist = _discretize(data, cfg)
-    bh = backend or get_backend(cfg.backend)
-
-    total = int(cfg.budget.total_shots)
-    alpha_list = alphas or [0.95, 0.99]
-    n_alpha = max(1, len(alpha_list))
-
-    mean_shots = max(1_000, int(0.2 * total))
-    mean_shots = min(mean_shots, max(1, total - n_alpha))
-    remaining = max(1, total - mean_shots)
-    shots_per_alpha = max(1, remaining // n_alpha)
-
-    b0 = cfg.budget
-    mean_cfg = RiskQAEConfig(
-        discretization=cfg.discretization,
-        bounds=cfg.bounds,
-        ae=cfg.ae,
-        budget=type(b0)(
-            total_shots=mean_shots,
-            shots_per_call=min(int(b0.shots_per_call), mean_shots),
-            allocation=b0.allocation,
-            max_circuit_calls=int(b0.max_circuit_calls),
-            seed=b0.seed,
-        ),
-        var_search=cfg.var_search,
-        backend=cfg.backend,
-        value_encoding=cfg.value_encoding,
-        diagnostics=cfg.diagnostics,
-    )
-
-    runner = _get_ae_runner(mean_cfg)
-    mean_problem = build_mean_problem(dist, value_encoding=cfg.value_encoding)
-    mean_ae = runner.run(
-        mean_problem,
-        budget=mean_cfg.budget,
-        backend=bh,
-        epsilon_target=mean_cfg.ae.epsilon_target,
-        alpha_confidence=mean_cfg.ae.alpha_confidence,
-    )
-    mean_res = MeanResult(
-        mean=float(mean_ae.estimate),
-        mean_ci=mean_ae.ci,
-        shots_used=int(mean_ae.shots_used),
-        circuits_run=int(mean_ae.circuits_run),
-        diagnostics=dict(mean_ae.diagnostics or {}),
-    )
-
-    var_res: dict[float, VaRResult] = {}
-    tvar_res: dict[float, TVaRResult] = {}
-
-    for a in alpha_list:
-        alpha_cfg = RiskQAEConfig(
-            discretization=cfg.discretization,
-            bounds=cfg.bounds,
-            ae=cfg.ae,
-            budget=type(b0)(
-                total_shots=shots_per_alpha,
-                shots_per_call=min(int(b0.shots_per_call), shots_per_alpha),
-                allocation=b0.allocation,
-                max_circuit_calls=int(b0.max_circuit_calls),
-                seed=b0.seed,
-            ),
-            var_search=cfg.var_search,
-            backend=cfg.backend,
-            value_encoding=cfg.value_encoding,
-            diagnostics=cfg.diagnostics,
-        )
-
-        vr = _estimate_var_from_dist(dist, float(a), alpha_cfg, bh)
-        tr = _estimate_tvar_from_dist(dist, float(a), alpha_cfg, bh, vr)
-        var_res[float(a)] = vr
-        tvar_res[float(a)] = tr
-
-    total_shots_used = (
-        mean_res.shots_used
-        + sum(v.shots_used for v in var_res.values())
-        + sum(t.shots_used for t in tvar_res.values())
-    )
-    total_circuits = (
-        mean_res.circuits_run
-        + sum(v.circuits_run for v in var_res.values())
-        + sum(t.circuits_run for t in tvar_res.values())
-    )
-
-    return RiskMeasuresResult(
-        mean=mean_res,
-        var=var_res,
-        tvar=tvar_res,
-        total_shots_used=int(total_shots_used),
-        total_circuits_run=int(total_circuits),
-        discretization_summary={
-            "n_index_qubits": int(dist.n_index_qubits),
-            "n_bins": int(dist.pmf.size),
-            "bounds": tuple(map(float, dist.bounds)),
-            "clip_percentiles": tuple(map(float, cfg.bounds.clip_percentiles)),
-        },
-        config_frozen=_freeze_config(cfg),
-    )
+def _discretize(data, cfg):
+    return HistogramDiscretizer().fit(data,dcfg=cfg.discretization,bcfg=cfg.bounds)
 
 
-def _estimate_var_from_dist(
-    dist, alpha: float, cfg: RiskQAEConfig, bh: BackendHandle
-) -> VaRResult:
-    data: LossData = {"pmf": dist.pmf.tolist(), "bin_values": dist.bin_values.tolist()}
-    return estimate_var(data, alpha, config=cfg, backend=bh)
+def _fingerprint(dist):
+    h = sha256()
+    for x in (dist.pmf,dist.bin_edges,dist.bin_values,np.asarray(dist.bounds)):
+        h.update(np.asarray(x,dtype="<f8").tobytes())
+    return h.hexdigest()
 
 
-def _estimate_tvar_from_dist(
-    dist, alpha: float, cfg: RiskQAEConfig, bh: BackendHandle, vr: VaRResult
-) -> TVaRResult:
-    data: LossData = {"pmf": dist.pmf.tolist(), "bin_values": dist.bin_values.tolist()}
-    return estimate_tvar(data, alpha, config=cfg, backend=bh, var_result=vr)
+def _runner_cap(cfg):
+    if cfg.ae.method == "grover_mle":
+        return len(cfg.ae.grover_powers) if cfg.ae.grover_powers is not None else 5
+    return int(cfg.budget.max_circuit_calls)
 
 
-def _discretize(data: LossData, cfg: RiskQAEConfig):
-    disc = HistogramDiscretizer()
-    return disc.fit(data, dcfg=cfg.discretization, bcfg=cfg.bounds)
-
-
-def _freeze_config(cfg: RiskQAEConfig) -> dict[str, Any]:
-    return {
-        "discretization": cfg.discretization.__dict__,
-        "bounds": cfg.bounds.__dict__,
-        "ae": cfg.ae.__dict__,
-        "budget": cfg.budget.__dict__,
-        "var_search": cfg.var_search.__dict__,
-        "backend": cfg.backend.__dict__,
-        "diagnostics": cfg.diagnostics.__dict__,
-    }
-
-
-def _get_ae_runner(cfg: RiskQAEConfig):
+def _get_ae_runner(cfg):
     if cfg.ae.method == "budgeted_fixed_schedule":
         return BudgetedAERunner()
-
     if cfg.ae.method == "grover_mle":
-        return GroverMLEAERunner(
-            grid_size=int(cfg.ae.grover_mle_grid_size),
-            powers=cfg.ae.grover_powers,
-        )
-
+        return GroverMLEAERunner(grid_size=int(cfg.ae.grover_mle_grid_size),powers=cfg.ae.grover_powers)
     raise ValueError(f"Unknown AE method: {cfg.ae.method}")
+
+
+def _run(problem,cfg,bh):
+    r=_get_ae_runner(cfg).run(problem,budget=cfg.budget,backend=bh,
+        epsilon_target=cfg.ae.epsilon_target,alpha_confidence=cfg.ae.alpha_confidence)
+    if not (0 < r.shots_used <= cfg.budget.total_shots and
+            0 < r.circuits_run <= cfg.budget.max_circuit_calls and math.isfinite(r.estimate)):
+        raise RuntimeError("invalid or over-budget AE result")
+    return r
+
+
+def _diag(problem,res):
+    d=dict(res.diagnostics or {})
+    d["oracle"]=dict(problem.metadata or {})
+    d["estimate_units"]=float(res.estimate)
+    d["ci_units"]=res.ci
+    return d
+
+
+def _ledger(diag,stage):
+    return [{**entry,"stage":stage} for entry in diag.get("call_ledger",[])]
+
+
+def _shared_preparation(dist,cfg):
+    # One immutable preparation artifact per exact distribution/pipeline.
+    if cfg.value_encoding.circuit_implementation=="legacy":
+        return None
+    with resource_stage("pipeline_preparation"):
+        t=perf_counter()
+        artifact=build_state_preparation(dist.pmf)
+        resource_timing("state_preparation",perf_counter()-t)
+    return artifact
+
+
+def _mean(dist,cfg,bh,*,state_preparation=None):
+    with resource_stage("mean"):
+        t=perf_counter()
+        spec=build_mean_problem(dist,value_encoding=cfg.value_encoding,state_preparation=state_preparation)
+        oracle_seconds=perf_counter()-t
+        resource_timing("oracle_construction",oracle_seconds)
+        r=_run(spec,cfg,bh)
+    d=_diag(spec,r)
+    d["oracle_construction_seconds"]=oracle_seconds
+    d["distribution_fingerprint"]=_fingerprint(dist)
+    return MeanResult(float(r.estimate),r.ci,int(r.shots_used),int(r.circuits_run),d)
+
+
+def _worst_steps(dist,cfg):
+    steps=int(dist.n_index_qubits)
+    if cfg.var_search.max_iters < steps:
+        raise ValueError("iteration cap cannot guarantee resolution of all index bins")
+    return steps
+
+
+def _estimate_var_from_dist(dist,alpha,cfg,bh,*,reserve_excess=True,problem_cache=None,state_preparation=None):
+    """Bisection invariant CDF(lo)<alpha<=CDF(hi) for exact CDF estimates."""
+    a=_alpha(alpha)
+    steps=_worst_steps(dist,cfg)
+    total,callcap=int(cfg.budget.total_shots),int(cfg.budget.max_circuit_calls)
+    frac=cfg.var_search.shots_fraction_of_total
+    var_shots=min(int(total*frac),total-int(reserve_excess))
+    # Reserve up to a complete Grover schedule for the excess stage.
+    reserve=min(_runner_cap(cfg),max(1,callcap-steps)) if reserve_excess else 0
+    var_calls=callcap-reserve
+    if var_shots < steps or var_calls < steps:
+        raise ValueError("budget cannot cover exact-index bisection and reserved excess")
+    lo,hi=-1,dist.pmf.size-1   # CDF(-1)=0, CDF(last)=1 known analytically
+    shots=calls=0
+    trace=[]
+    while hi-lo>1:
+        remaining=steps-len(trace)
+        if remaining<=0:
+            raise RuntimeError("bisection did not converge within planned maximum")
+        mid=(lo+hi)//2
+        # A worst-case step count from the actual register width, not max_iters=32.
+        # Preserve historical no recycling between independently budgeted alpha cells.
+        step_shots=(var_shots-shots)//remaining
+        step_calls=min(_runner_cap(cfg),(var_calls-calls)//remaining)
+        c=_budget(cfg,step_shots,step_calls)
+        with resource_stage("var_cdf",alpha=a,bin_index=mid):
+            t=perf_counter()
+            oracle_cache_hit=problem_cache is not None and mid in problem_cache
+            if oracle_cache_hit:
+                spec=problem_cache[mid]
+            else:
+                spec=build_cdf_problem(dist,mid,implementation=cfg.value_encoding.circuit_implementation,state_preparation=state_preparation)
+                if problem_cache is not None:
+                    problem_cache[mid]=spec
+            oracle_seconds=perf_counter()-t
+            resource_timing("oracle_construction",oracle_seconds,cache_hit=oracle_cache_hit)
+            r=_run(spec,c,bh)
+        p=float(r.estimate)
+        if not -1e-12 <= p <= 1+1e-12:
+            raise RuntimeError("CDF estimate outside [0,1]")
+        shots+=int(r.shots_used);calls+=int(r.circuits_run)
+        trace.append({"k":mid,"cdf_est":p,"ci":r.ci,"shots":int(r.shots_used),
+                      "oracle_construction_seconds":oracle_seconds,"oracle_cache_hit":oracle_cache_hit,
+                      "circuits":int(r.circuits_run),"ae_diag":_diag(spec,r)})
+        # Decision is based only on the estimated CDF; exact amplitude is diagnostic.
+        if p>=a:
+            hi=mid
+        else:
+            lo=mid
+    k=int(hi)
+    d={"bisection_trace":trace,"iters":len(trace),"search_complete":True,
+       "distribution_fingerprint":_fingerprint(dist),
+       "exact_var_index":classical_var(dist,a).var_bin_index,
+       "call_ledger":[e for i,r in enumerate(trace) for e in _ledger(r["ae_diag"],f"cdf:{i}:{r['k']}")],
+       "var_shots_budget":var_shots,"var_calls_budget":var_calls}
+    return VaRResult(a,float(dist.bin_values[k]),k,
+                     (float(dist.bin_edges[k]),float(dist.bin_edges[k+1])),shots,calls,d)
+
+
+def _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr,*,state_preparation=None):
+    a=_alpha(alpha)
+    k=int(vr.var_bin_index)
+    fp=_fingerprint(dist)
+    if (vr.alpha!=a or not 0<=k<dist.pmf.size or
+            vr.var!=float(dist.bin_values[k]) or vr.diagnostics.get("distribution_fingerprint")!=fp):
+        raise ValueError("VaR result must refer to the same distribution and alpha")
+    remaining=int(cfg.budget.total_shots)-int(vr.shots_used)
+    remaining_calls=int(cfg.budget.max_circuit_calls)-int(vr.circuits_run)
+    c=_budget(cfg,remaining,remaining_calls)
+    with resource_stage("tvar_excess",alpha=a,bin_index=k):
+        t=perf_counter()
+        spec=build_positive_excess_problem(dist,k,value_encoding=cfg.value_encoding,state_preparation=state_preparation)
+        oracle_seconds=perf_counter()-t
+        resource_timing("oracle_construction",oracle_seconds)
+        r=_run(spec,c,bh)
+    q=float(vr.var)
+    excess=float(r.estimate)
+    tol=1e-12*max(1,abs(dist.bounds[1]-dist.bounds[0]))
+    if excess < -tol:
+        raise RuntimeError("negative positive-excess estimate")
+    if excess<0: # numerical roundoff only, not statistical clamping
+        excess=0.
+    es=q+excess/(1-a)
+    if not math.isfinite(es) or es<q-tol:
+        raise RuntimeError("invalid expected shortfall estimate")
+    meta=dict(spec.metadata or {})
+    scale=float(meta.get("scale",dist.bounds[1]-dist.bounds[0]))
+    exact_excess=scale*float(meta["exact_amplitude"])
+    encoded_excess=scale*float(meta["encoded_amplitude"])
+    d=_diag(spec,r)
+    d.update({"oracle_construction_seconds":oracle_seconds,"excess_estimate":excess,"exact_excess_at_estimated_q":exact_excess,
+              "encoded_excess_at_estimated_q":encoded_excess,
+              "exact_objective_at_estimated_q":q+exact_excess/(1-a),
+              "encoded_objective_at_estimated_q":q+encoded_excess/(1-a),
+              "canonical_reference":classical_tvar(dist,a).tvar,
+              "conditional_on_estimated_q_ci":None if r.ci is None else [q+r.ci[0]/(1-a),q+r.ci[1]/(1-a)],
+              "point_estimate_above_max":bool(es>dist.bin_values[-1]+tol),
+              "tail_probability_definition":"target mass 1-alpha, not estimated strict/inclusive probability",
+              "tail_component_raw":dict(r.diagnostics or {}),
+              "tail_prob_raw":None,
+              "tail_component_early_stop":(r.diagnostics or {}).get("early_stop"),
+              "var":dict(vr.diagnostics),
+              "distribution_fingerprint":fp,
+              "call_ledger":_ledger(dict(r.diagnostics or {}),"positive_excess")})
+    # Existing columns remain, but these now refer to the integrated tail,
+    # with known target probability and one measured excess expectation.
+    return TVaRResult(a,es,q,1-a,es*(1-a),0,0,int(r.shots_used),int(r.circuits_run),
+                     int(vr.shots_used+r.shots_used),int(vr.circuits_run+r.circuits_run),d)
+
+
+def _backend(cfg,backend):
+    return backend if backend is not None else get_backend(cfg.backend,seed=cfg.budget.seed)
+
+
+def estimate_mean(data:LossData,*,config:RiskQAEConfig|None=None,backend:BackendHandle|None=None):
+    cfg=config or RiskQAEConfig();_validate(cfg)
+    return _mean(_discretize(data,cfg),cfg,_backend(cfg,backend))
+
+
+def estimate_var(data:LossData,alpha:float,*,config:RiskQAEConfig|None=None,backend:BackendHandle|None=None):
+    cfg=config or RiskQAEConfig();_validate(cfg);dist=_discretize(data,cfg)
+    return _estimate_var_from_dist(dist,alpha,cfg,_backend(cfg,backend),reserve_excess=False)
+
+
+def estimate_tvar(data:LossData,alpha:float,*,config:RiskQAEConfig|None=None,
+                  backend:BackendHandle|None=None,var_result:VaRResult|None=None):
+    cfg=config or RiskQAEConfig();_validate(cfg);dist=_discretize(data,cfg)
+    if var_result is not None and backend is None:
+        raise ValueError("pass the same backend when reusing a previously computed VaR result")
+    bh=_backend(cfg,backend)
+    shared=_shared_preparation(dist,cfg)
+    vr=var_result or _estimate_var_from_dist(dist,alpha,cfg,bh,state_preparation=shared)
+    return _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr,state_preparation=shared)
+
+
+def _shares(total,n):
+    return [total//n+int(i<total%n) for i in range(n)]
+
+
+def estimate_risk_measures(data:LossData,*,alphas:list[float]|None=None,
+                           config:RiskQAEConfig|None=None,backend:BackendHandle|None=None):
+    cfg=config or RiskQAEConfig();_validate(cfg)
+    alpha_list=[_alpha(a) for a in ([.95,.99] if alphas is None else alphas)]
+    if not alpha_list or len(set(alpha_list))!=len(alpha_list):
+        raise ValueError("nonempty unique alphas required")
+    dist=_discretize(data,cfg)
+    steps=_worst_steps(dist,cfg)
+    n=len(alpha_list)
+    total,calls=int(cfg.budget.total_shots),int(cfg.budget.max_circuit_calls)
+    # Keep existing 20% nominal mean allocation (historical floor 1000),
+    # ensure remaining stages can each be attempted without overspend.
+    frac=cfg.var_search.shots_fraction_of_total
+    min_alpha_shots=max(steps+1,math.ceil(steps/frac))
+    if total<n*min_alpha_shots+1 or calls<n*(steps+1)+1:
+        raise ValueError("global budget too small for mean, quantiles and excess stages")
+    mean_shots=min(max(1000,int(.2*total)),total-n*min_alpha_shots)
+    mean_calls=min(_runner_cap(cfg),max(1,int(.2*calls)),calls-n*(steps+1))
+    alpha_shares=_shares(total-mean_shots,n)
+    call_shares=_shares(calls-mean_calls,n)
+    bh=_backend(cfg,backend)  # one advancing seed sequence per full pipeline
+    shared=_shared_preparation(dist,cfg)
+    mr=_mean(dist,_budget(cfg,mean_shots,mean_calls),bh,state_preparation=shared)
+    var_res={};tvar_res={}
+    # Same distribution and compiler representation; reuse exact CDF specifications
+    # for repeated threshold indices across alpha cells (no measurement reuse).
+    cdf_cache={} if cfg.value_encoding.circuit_implementation=="optimized" else None
+    for a,s,c in zip(alpha_list,alpha_shares,call_shares,strict=True):
+        local=_budget(cfg,s,c)
+        vr=_estimate_var_from_dist(dist,a,local,bh,problem_cache=cdf_cache,state_preparation=shared)
+        tr=_estimate_tvar_from_dist(dist,a,local,bh,vr,state_preparation=shared)
+        var_res[a]=vr;tvar_res[a]=tr
+    # TVaR totals INCLUDE VaR; do not add VaR again.
+    used=mr.shots_used+sum(t.shots_used for t in tvar_res.values())
+    used_calls=mr.circuits_run+sum(t.circuits_run for t in tvar_res.values())
+    if used>total or used_calls>calls:
+        raise RuntimeError("global resource cap violated")
+    ledger=_ledger(mr.diagnostics,"mean")
+    for a in alpha_list:
+        ledger += [{**e,"stage":f"alpha={a}:{e['stage']}"} for e in var_res[a].diagnostics["call_ledger"]+tvar_res[a].diagnostics["call_ledger"]]
+    if len(ledger)!=used_calls or sum(e["returned_shots"] for e in ledger)!=used:
+        raise RuntimeError("primitive ledger does not reconcile with pipeline usage")
+    resources={"nominal_shots":total,"actual_shots":used,"unused_shots":total-used,
+               "nominal_calls":calls,"actual_calls":used_calls,"unused_calls":calls-used_calls,
+               "weighted_a_calls":sum(e["weighted_a_calls"] for e in ledger),
+               "call_ledger":ledger,"mean_shots_budget":mean_shots,"mean_calls_budget":mean_calls,
+               "alpha_shots_budgets":dict(zip(alpha_list,alpha_shares)),
+               "alpha_calls_budgets":dict(zip(alpha_list,call_shares)),
+               "backend_metadata":dict(bh.metadata or {})}
+    return RiskMeasuresResult(mr,var_res,tvar_res,int(used),int(used_calls),
+             {"n_index_qubits":dist.n_index_qubits,"n_bins":dist.pmf.size,"bounds":tuple(map(float,dist.bounds)),
+              "clip_percentiles":tuple(map(float,cfg.bounds.clip_percentiles)),
+              "distribution_fingerprint":_fingerprint(dist)},asdict(cfg),resources)

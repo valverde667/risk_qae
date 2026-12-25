@@ -18,6 +18,8 @@ class DiscretizedDistribution:
     bounds: tuple[float, float]
     scale_shift: float
     scale_factor: float
+    # Exact empirical masses, when created from sample histogram counts.
+    counts: np.ndarray | None = None
 
 
 class HistogramDiscretizer:
@@ -37,6 +39,8 @@ class HistogramDiscretizer:
         if data.get("samples") is None:
             pmf = np.asarray(data["pmf"], dtype=float)
             bin_values = np.asarray(data["bin_values"], dtype=float)
+            if pmf.ndim != 1 or np.any(bin_values[1:] < bin_values[:-1]):
+                raise ValueError("PMF must be one-dimensional with ordered bin values")
             pmf = pmf / float(pmf.sum())
 
             n = int(np.log2(pmf.size))
@@ -99,6 +103,7 @@ class HistogramDiscretizer:
             bounds=(x_min, x_max),
             scale_shift=x_min,
             scale_factor=1.0 / denom,
+            counts=counts,
         )
 
 

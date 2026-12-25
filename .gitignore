@@ -8,3 +8,13 @@ __pycache__
 *.DS_Store
 *.csv 
 *.png
+# Local public-benchmark inputs/results (not tracked)
+/data/fema/
+/runs/
+*.npy
+*.npz
+*.parquet
+*.part
+
+.venv/
+.pytest_cache/

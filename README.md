@@ -254,3 +254,28 @@ assert res.tvar[0.99].tvar >= res.var[0.99].bracket[0]
   and 256 segments, a full mean + VaR + TVaR run takes approximately 42 seconds on a
   typical laptop. Diminishing returns in accuracy appear beyond ~8 qubits and ~16 segments
   for most loss distributions.
+
+## Public NFIP benchmark (Phase 1)
+
+The public-data reproduction workflow and approval gate are documented in
+[the FEMA benchmark notes](docs/benchmarks/fema_phase1.md) and
+[the Phase 2 execution plan](docs/benchmarks/fema_phase2_plan.md).
+It validates empirical positive building-payment severities, clipping and
+uniform-bin discretization before any quantum simulation. No source claim
+records are committed.
+
+## Phase 2A expected-shortfall correction (review branch)
+
+The canonical discrete VaR is the representative at the inverse CDF; TVaR is
+integrated expected shortfall, evaluated by one positive-excess expectation
+above the selected VaR. Historical reference functions are explicitly named.
+See [methodological changes and verification](docs/benchmarks/phase2a_methods.md)
+and [manuscript/configuration reconciliation](docs/benchmarks/phase2a_experiment_cli.md).
+Original Phase 1 numeric artifacts are preserved. Bounded simulator checks are
+not authorization for a full sweep.
+
+Phase 2A.1 adds mathematically equivalent multiplexed/dyadic circuit
+construction, bounded per-pipeline compilation caching, and a fsynced per-call
+resource ledger. See [optimization methods](docs/benchmarks/phase2a1_optimization.md).
+Use --circuit_implementation legacy --compile_cache_size 0 for the original
+circuit and compiler policies; no full sweep is authorized by this branch.

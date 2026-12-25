@@ -1,0 +1,25 @@
+contourpy==1.4.0
+cycler==0.12.1
+dill==0.4.1
+fonttools==4.69.1
+iniconfig==2.3.1
+kiwisolver==1.5.1
+matplotlib==3.10.8
+numpy==2.3.5
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+psutil==7.2.2
+Pygments==2.21.1
+pyparsing==3.3.4
+pytest==9.0.2
+python-dateutil==4.0.0
+qiskit==2.6.3
+qiskit-aer==0.18.4
+qiskit-algorithms==0.4.0
+risk-qae @ file:///workspace/scratch/4aeb9b32799e/rq2b_repo
+rustworkx==0.18.1
+scipy==1.17.0
+stevedore==5.10.0
+typing_extensions==4.16.0
+tzdata==2026.6

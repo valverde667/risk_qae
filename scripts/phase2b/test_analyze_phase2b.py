@@ -32,6 +32,7 @@ def test_decomp():
     x=a.metric_decomp("tvar99",row,d)
     assert [x[k] for k in ("clipping","midpoint","threshold","encoding","sampling_or_search")]==[-20,-5,3,3,3]
     assert x["signed_error_raw"]==-16 and x["signed_error_midpoint"]==9
+    assert x["midpoint_reference"]==175 and x["midpoint"]==-5
 
 
 def test_bbd_df_and_zero_handling():
@@ -54,7 +55,7 @@ def fixture_archive(root):
     for i,p in enumerate(plans):
         out=root/"attempts"/p["study"]/p["design_id"]/f"rep-{p['campaign_rep']:03d}-seed-{p['seed']:04d}"
         out.mkdir(parents=True)
-        (out/"planned.json").write_text(json.dumps(p))
+        (out/"planned.json").write_text(json.dumps({"attempt":p,"command":[],"timeout_s":180,"started_utc":"synthetic"}))
         (out/"status.json").write_text('{"status":"validated"}')
         common=dict(mean_raw=110.,mean_clipped=100.,mean_classical=100.,mean_quantum=101.,runtime_s=1.,
                     total_shots_used=10,total_circuits_run=1,weighted_a_calls=10)

@@ -17,7 +17,7 @@ synthetic-attempt fixture is tested without real simulator work.
 ## Tables and figures
 
 - `metric_rows.csv`: five metrics per pipeline (mean once, VaR/TVaR at both
-  alpha levels), dollar and relative errors, raw/clipped/midpoint references,
+  alpha levels), dollar and relative errors, raw/clipped/midpoint_reference values (midpoint is the signed discretization delta),
   selected-threshold exact objective, encoded target and estimate.
 - `metric_summary.csv`: median, first/third quartiles, IQR at each setting
   for absolute relative midpoint and raw errors and signed dollar components.

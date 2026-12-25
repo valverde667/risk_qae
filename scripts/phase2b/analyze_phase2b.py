@@ -96,7 +96,7 @@ def metric_decomp(metric,row,diag):
     assert_true(near(sum(parts.values()),estimate-raw),"signed decomposition failed closure")
     assert_true(raw!=0 and mid!=0,"zero denominator: undefined relative risk error")
     assert_true(all(math.isfinite(x) for x in [raw,clip,mid,estimate,threshold,enc,*parts.values()]),"nonfinite metric")
-    return {"raw":raw,"clipped":clip,"midpoint":mid,"threshold_objective":threshold,"encoded_objective":enc,
+    return {"raw":raw,"clipped":clip,"midpoint_reference":mid,"threshold_objective":threshold,"encoded_objective":enc,
             "estimate":estimate,"absolute_relative_error_midpoint":abs(estimate-mid)/abs(mid),
             "absolute_relative_error_raw":abs(estimate-raw)/abs(raw),
             "signed_error_raw":estimate-raw,"signed_error_midpoint":estimate-mid,
@@ -107,8 +107,11 @@ def collect(archive):
     assert_true(plan["git_commit"]==FROZEN_SHA,"frozen design SHA mismatch")
     assert_true(plan["data_sha256"]=="28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649","frozen benchmark SHA mismatch")
     dirs={}
+    planned_by_key={design_key(a):a for a in attempts}
     for path in (archive/"attempts").rglob("planned.json"):
-        key=design_key(read_json(path));assert_true(key not in dirs,"duplicate attempt directory")
+        planned=read_json(path)["attempt"]
+        key=design_key(planned);assert_true(key not in dirs,"duplicate attempt directory")
+        assert_true(planned_by_key.get(key)==planned,"planned attempt differs from frozen design")
         dirs[key]=path.parent
     assert_true(set(dirs)==expected_keys(),f"incomplete or extra attempt directories: {len(dirs)}")
     metric_rows=[]; cost_rows=[]; input_files=[plan_path]; data_hash=None; run_attempt_ids=set()

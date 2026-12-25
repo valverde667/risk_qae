@@ -25,3 +25,7 @@ FEMA input hash: 28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf64
     python -m pytest -q --ignore=tests/test_stage5_grover_mle_toy.py
 
 See the companion performance report for measured paired probes and pilot limits. Timing is simulator-specific, not quantum hardware advantage.
+
+### Shared state preparation
+
+The first optimized pilot exposed repeated identical PMF preparation as a major residual cost (10-qubit/1024-segment pipeline: 17.25 s of oracle construction). The second equivalent change constructs one state-preparation artifact for the same distribution per optimized pipeline, reuses it across mean, CDF and positive-excess circuits, and verifies the normalized float64 PMF fingerprint and width; no circuit measurement reuse. Composition uses the reusable artifact without mutating it. Legacy mode retains fresh construction. The state-preparation timer is logged separately. Tests compare fresh and reused complex statevectors and Grover states, and reject mixed-distribution reuse. The intermediate pilot configuration (without preparation reuse) remains recorded as a conservative performance comparison rather than being substituted for final measurements.

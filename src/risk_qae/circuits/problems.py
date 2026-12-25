@@ -5,9 +5,9 @@ from typing import Callable
 import numpy as np
 
 from ..discretization.histogram import DiscretizedDistribution
-from ..types import EstimationProblemSpec
+from ..types import CircuitArtifact, EstimationProblemSpec
 from .indicator import build_indicator_geq_index, build_indicator_leq_index
-from .stateprep import build_state_preparation
+from .stateprep import build_state_preparation, state_preparation_fingerprint
 from .value_encoding import (
     build_scaled_value_rotation,
     build_scaled_value_rotation_piecewise_prefix,
@@ -26,10 +26,21 @@ def _require_qiskit() -> None:
         ) from exc
 
 
+def _state_preparation_for(dist, state_preparation):
+    """Reuse a preparation for this exact normalized PMF without mutating it."""
+    if state_preparation is None:
+        return build_state_preparation(dist.pmf)
+    if (state_preparation.circuit.num_qubits != dist.n_index_qubits
+            or state_preparation.metadata.get("pmf_sha256") != state_preparation_fingerprint(dist.pmf)):
+        raise ValueError("prebuilt state preparation does not match the distribution")
+    return state_preparation
+
+
 def build_mean_problem(
     dist: DiscretizedDistribution,
     *,
     value_encoding: ValueEncodingConfig | None = None,
+    state_preparation: CircuitArtifact | None = None,
 ) -> EstimationProblemSpec:
     """Build an estimation problem for E[X] using value encoding.
 
@@ -42,7 +53,7 @@ def build_mean_problem(
     _require_qiskit()
     from qiskit.circuit import QuantumCircuit
 
-    A = build_state_preparation(dist.pmf)
+    A = _state_preparation_for(dist,state_preparation)
     ve = value_encoding or ValueEncodingConfig()
 
     if ve.method == "piecewise_prefix":
@@ -83,13 +94,13 @@ def build_mean_problem(
     )
 
 
-def build_cdf_problem(dist: DiscretizedDistribution, k: int, *, implementation: str = "optimized") -> EstimationProblemSpec:
+def build_cdf_problem(dist: DiscretizedDistribution, k: int, *, implementation: str = "optimized", state_preparation: CircuitArtifact | None = None) -> EstimationProblemSpec:
     """Build an estimation problem for CDF(k) = P(I <= k)."""
     _require_qiskit()
     from qiskit.circuit import QuantumCircuit
 
     n = dist.n_index_qubits
-    A = build_state_preparation(dist.pmf)
+    A = _state_preparation_for(dist,state_preparation)
     if implementation not in ("legacy", "optimized"):
         raise ValueError("unknown implementation")
     Ind = build_indicator_leq_index(n, k, method="legacy" if implementation=="legacy" else "dyadic")
@@ -199,7 +210,8 @@ def _encoding_diagnostics(dist, g, ve, *, active_start=0):
 
 
 def build_positive_excess_problem(dist: DiscretizedDistribution, k: int, *,
-                                  value_encoding: ValueEncodingConfig | None = None
+                                  value_encoding: ValueEncodingConfig | None = None,
+                                  state_preparation: CircuitArtifact | None = None
                                   ) -> EstimationProblemSpec:
     """Estimate E[(X-q)+], q=bin_values[k]; scale by original range.
 
@@ -227,7 +239,7 @@ def build_positive_excess_problem(dist: DiscretizedDistribution, k: int, *,
     active_start = int(np.searchsorted(vals,q,side="right"))
     ve = value_encoding or ValueEncodingConfig()
     n = dist.n_index_qubits
-    A = build_state_preparation(dist.pmf)
+    A = _state_preparation_for(dist,state_preparation)
     if ve.method == "piecewise_prefix":
         V = build_scaled_value_rotation_piecewise_prefix(n,g,(0.,1.),
                 n_segments=ve.n_segments,

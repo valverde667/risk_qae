@@ -92,3 +92,34 @@ def test_ten_qubit_max_segments_duplicate_atom_and_empty_excess():
         state=Statevector.from_instruction(spec.state_preparation)
         g=np.maximum(d.bin_values-d.bin_values[k],0)/100
         np.testing.assert_allclose(abs(state.data[2**n:])**2,d.pmf*g,atol=2e-10,rtol=0)
+
+
+@pytest.mark.parametrize("n",[3,6,8])
+def test_reused_state_preparation_matches_fresh_and_is_unchanged(n):
+    from risk_qae.circuits.stateprep import build_state_preparation
+    d=_random_dist(n)
+    artifact=build_state_preparation(d.pmf)
+    original_circuit=artifact.circuit.copy(); metadata=artifact.metadata.copy()
+    ve=_ve("optimized",min(64,2**n)); k=2**n//3
+    builders=[
+        lambda prep: build_mean_problem(d,value_encoding=ve,state_preparation=prep),
+        lambda prep: build_cdf_problem(d,k,state_preparation=prep),
+        lambda prep: build_positive_excess_problem(d,k,value_encoding=ve,state_preparation=prep),
+    ]
+    for build in builders:
+        fresh,reused=build(None),build(artifact)
+        assert fresh.state_preparation.count_ops()==reused.state_preparation.count_ops()
+        vectors=[Statevector.from_instruction(spec.state_preparation) for spec in (fresh,reused)]
+        np.testing.assert_allclose(vectors[0].data,vectors[1].data,atol=2e-12)
+        for i,spec in enumerate((fresh,reused)):
+            vectors[i]=vectors[i].evolve(build_grover_operator(spec.state_preparation,spec.objective_qubits))
+        np.testing.assert_allclose(vectors[0].data,vectors[1].data,atol=2e-12)
+    assert artifact.circuit==original_circuit and artifact.metadata==metadata
+
+
+def test_reuse_rejects_mismatched_distribution():
+    from risk_qae.circuits.stateprep import build_state_preparation
+    d=_random_dist(3)
+    prep=build_state_preparation(np.roll(d.pmf,1))
+    with pytest.raises(ValueError,match="does not match"):
+        build_cdf_problem(d,1,state_preparation=prep)

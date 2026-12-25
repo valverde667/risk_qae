@@ -21,6 +21,7 @@ from ..backends.factory import get_backend
 from ..config import RiskQAEConfig
 from ..discretization.histogram import HistogramDiscretizer
 from ..types import BackendHandle, LossData
+from ..circuits.stateprep import build_state_preparation
 from ..circuits.problems import (
     build_cdf_problem,
     build_mean_problem,
@@ -155,10 +156,21 @@ def _ledger(diag,stage):
     return [{**entry,"stage":stage} for entry in diag.get("call_ledger",[])]
 
 
-def _mean(dist,cfg,bh):
+def _shared_preparation(dist,cfg):
+    # One immutable preparation artifact per exact distribution/pipeline.
+    if cfg.value_encoding.circuit_implementation=="legacy":
+        return None
+    with resource_stage("pipeline_preparation"):
+        t=perf_counter()
+        artifact=build_state_preparation(dist.pmf)
+        resource_timing("state_preparation",perf_counter()-t)
+    return artifact
+
+
+def _mean(dist,cfg,bh,*,state_preparation=None):
     with resource_stage("mean"):
         t=perf_counter()
-        spec=build_mean_problem(dist,value_encoding=cfg.value_encoding)
+        spec=build_mean_problem(dist,value_encoding=cfg.value_encoding,state_preparation=state_preparation)
         oracle_seconds=perf_counter()-t
         resource_timing("oracle_construction",oracle_seconds)
         r=_run(spec,cfg,bh)
@@ -175,7 +187,7 @@ def _worst_steps(dist,cfg):
     return steps
 
 
-def _estimate_var_from_dist(dist,alpha,cfg,bh,*,reserve_excess=True,problem_cache=None):
+def _estimate_var_from_dist(dist,alpha,cfg,bh,*,reserve_excess=True,problem_cache=None,state_preparation=None):
     """Bisection invariant CDF(lo)<alpha<=CDF(hi) for exact CDF estimates."""
     a=_alpha(alpha)
     steps=_worst_steps(dist,cfg)
@@ -206,7 +218,7 @@ def _estimate_var_from_dist(dist,alpha,cfg,bh,*,reserve_excess=True,problem_cach
             if oracle_cache_hit:
                 spec=problem_cache[mid]
             else:
-                spec=build_cdf_problem(dist,mid,implementation=cfg.value_encoding.circuit_implementation)
+                spec=build_cdf_problem(dist,mid,implementation=cfg.value_encoding.circuit_implementation,state_preparation=state_preparation)
                 if problem_cache is not None:
                     problem_cache[mid]=spec
             oracle_seconds=perf_counter()-t
@@ -234,7 +246,7 @@ def _estimate_var_from_dist(dist,alpha,cfg,bh,*,reserve_excess=True,problem_cach
                      (float(dist.bin_edges[k]),float(dist.bin_edges[k+1])),shots,calls,d)
 
 
-def _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr):
+def _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr,*,state_preparation=None):
     a=_alpha(alpha)
     k=int(vr.var_bin_index)
     fp=_fingerprint(dist)
@@ -246,7 +258,7 @@ def _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr):
     c=_budget(cfg,remaining,remaining_calls)
     with resource_stage("tvar_excess",alpha=a,bin_index=k):
         t=perf_counter()
-        spec=build_positive_excess_problem(dist,k,value_encoding=cfg.value_encoding)
+        spec=build_positive_excess_problem(dist,k,value_encoding=cfg.value_encoding,state_preparation=state_preparation)
         oracle_seconds=perf_counter()-t
         resource_timing("oracle_construction",oracle_seconds)
         r=_run(spec,c,bh)
@@ -305,8 +317,9 @@ def estimate_tvar(data:LossData,alpha:float,*,config:RiskQAEConfig|None=None,
     if var_result is not None and backend is None:
         raise ValueError("pass the same backend when reusing a previously computed VaR result")
     bh=_backend(cfg,backend)
-    vr=var_result or _estimate_var_from_dist(dist,alpha,cfg,bh)
-    return _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr)
+    shared=_shared_preparation(dist,cfg)
+    vr=var_result or _estimate_var_from_dist(dist,alpha,cfg,bh,state_preparation=shared)
+    return _estimate_tvar_from_dist(dist,alpha,cfg,bh,vr,state_preparation=shared)
 
 
 def _shares(total,n):
@@ -334,15 +347,16 @@ def estimate_risk_measures(data:LossData,*,alphas:list[float]|None=None,
     alpha_shares=_shares(total-mean_shots,n)
     call_shares=_shares(calls-mean_calls,n)
     bh=_backend(cfg,backend)  # one advancing seed sequence per full pipeline
-    mr=_mean(dist,_budget(cfg,mean_shots,mean_calls),bh)
+    shared=_shared_preparation(dist,cfg)
+    mr=_mean(dist,_budget(cfg,mean_shots,mean_calls),bh,state_preparation=shared)
     var_res={};tvar_res={}
     # Same distribution and compiler representation; reuse exact CDF specifications
     # for repeated threshold indices across alpha cells (no measurement reuse).
     cdf_cache={} if cfg.value_encoding.circuit_implementation=="optimized" else None
     for a,s,c in zip(alpha_list,alpha_shares,call_shares,strict=True):
         local=_budget(cfg,s,c)
-        vr=_estimate_var_from_dist(dist,a,local,bh,problem_cache=cdf_cache)
-        tr=_estimate_tvar_from_dist(dist,a,local,bh,vr)
+        vr=_estimate_var_from_dist(dist,a,local,bh,problem_cache=cdf_cache,state_preparation=shared)
+        tr=_estimate_tvar_from_dist(dist,a,local,bh,vr,state_preparation=shared)
         var_res[a]=vr;tvar_res[a]=tr
     # TVaR totals INCLUDE VaR; do not add VaR again.
     used=mr.shots_used+sum(t.shots_used for t in tvar_res.values())

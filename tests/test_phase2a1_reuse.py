@@ -18,7 +18,13 @@ def test_shared_cdf_specification_never_reuses_samples(monkeypatch):
     data={"pmf":[.1,.8,.1,0],"bin_values":[1,3,9,11]}
     cfg=RiskQAEConfig(budget=BudgetConfig(total_shots=200,max_circuit_calls=25),
                       value_encoding=ValueEncodingConfig(method="table",n_segments=4))
+    builds=[];original=q.build_state_preparation
+    def spy(pmf):
+        builds.append(1)
+        return original(pmf)
+    monkeypatch.setattr(q,"build_state_preparation",spy)
     out=q.estimate_risk_measures(data,alphas=[.05,.8],config=cfg,backend=BackendHandle())
+    assert len(builds)==1
     assert out.var[.8].diagnostics["bisection_trace"][0]["oracle_cache_hit"]
     legacy=replace(cfg,value_encoding=replace(cfg.value_encoding,circuit_implementation="legacy"))
     other=q.estimate_risk_measures(data,alphas=[.05,.8],config=legacy,backend=BackendHandle())

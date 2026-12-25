@@ -76,11 +76,12 @@ def summarize_run(manifest):
     pp=sumf([e for e in phases if e["phase"]=="ae_postprocess"],"elapsed_s")
     oracle=sumf([e for e in phases if e["phase"]=="oracle_construction"],"elapsed_s")
     grover=sumf([e for e in phases if e["phase"]=="grover_operator_construction"],"elapsed_s")
-    construction=oracle+grover+sumf(done,"construction_s")
+    stateprep=sumf([e for e in phases if e["phase"]=="state_preparation"],"elapsed_s")
+    construction=oracle+stateprep+grover+sumf(done,"construction_s")
     backend=[x.get("backend_profile") or {} for x in done]
     transpile=sumf(backend,"transpile_seconds");sim=sumf(backend,"simulation_job_seconds")
     key_s=sumf(backend,"key_seconds")
-    timing={"construction":construction,"oracle_construction":oracle,"grover_construction":grover,
+    timing={"construction":construction,"oracle_construction":oracle,"state_preparation":stateprep,"grover_construction":grover,
             "transpile":transpile,"simulation_and_job":sim,"postprocessing":pp,
             "cache_key":key_s,"cache_hits":int(sumf(backend,"cache_hits")),"cache_misses":int(sumf(backend,"cache_misses")),
             "cache_evictions":int(sumf(backend,"cache_evictions")),

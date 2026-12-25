@@ -1,0 +1,20 @@
+{
+  "assumption": "serial intermediate optimized timing pilot scenarios; not upper bounds; state preparation reuse final should be profiled separately",
+  "study1_hours_by_width": {
+    "6": 0.5602696033277854,
+    "8": 1.2954321809333285,
+    "10": 4.497565302572219
+  },
+  "study1_hours": 6.353267086833331,
+  "study2_hours": 1.9552833141277688,
+  "study3_hours_observed_minmax_scenario": [
+    1.3721063433222236,
+    2.8893330442499914
+  ],
+  "study3_center_scenario_hours": 2.1307196937861077,
+  "total_center_hours": 10.43927009474721,
+  "total_with_20pct_contingency_hours": 12.527124113696651,
+  "study1_interpolation": "linear nominal shot budget at fixed n, 64 segments; endpoints measured",
+  "study2_interpolation": "linear log2(segment count), 8 qubits 60k; 2,64,256 measured",
+  "study3_interpolation": "observed width-specific min/max scenario weighted by BBD rows; not guaranteed bounds"
+}

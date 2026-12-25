@@ -12,21 +12,7 @@ import math
 from ..config import BudgetConfig
 from ..types import BackendHandle, EstimationProblemSpec
 from .results import AEResult
-
-
-def _compile_for_backend(qc, backend_handle, opt_level: int = 1):
-    # Decompose high-level instructions like StatePreparation
-    qc2 = qc.decompose(reps=10)
-
-    # If the BackendHandle has an AerSimulator (or other target), transpile to it
-    target = getattr(backend_handle, "backend", None)
-    if target is not None:
-        return transpile(qc2, backend=target, optimization_level=opt_level)
-
-    # Fallback: generic basis
-    return transpile(
-        qc2, basis_gates=["rz", "sx", "x", "cx"], optimization_level=opt_level
-    )
+from .accounting import ledger_entry, resource_diagnostics
 
 
 def _require_quantum_runtime() -> None:
@@ -56,26 +42,26 @@ def _stable_circuit_text(qc) -> str:
 
 
 def _compile_for_backend(
-    qc, backend_handle, *, decompose_reps: int = 3, opt_level: int = 0
+    qc, backend_handle, *, decompose_reps: int = 3, opt_level: int = 0, seed=None
 ):
     # Decompose high-level instructions (StatePreparation, etc.)
     qc2 = qc.decompose(reps=decompose_reps)
 
     target = getattr(backend_handle, "backend", None)
     if target is not None:
-        return transpile(qc2, backend=target, optimization_level=opt_level)
+        return transpile(qc2, backend=target, optimization_level=opt_level, seed_transpiler=seed)
 
     return transpile(
-        qc2, basis_gates=["rz", "sx", "x", "cx"], optimization_level=opt_level
+        qc2, basis_gates=["rz", "sx", "x", "cx"], optimization_level=opt_level, seed_transpiler=seed
     )
 
 
 def _compile_cache_key(
-    qc, backend_handle, *, decompose_reps: int, opt_level: int
+    qc, backend_handle, *, decompose_reps: int, opt_level: int, seed=None
 ) -> str:
     txt = _stable_circuit_text(qc)
     backend_id = str(type(getattr(backend_handle, "backend", None)).__name__)
-    payload = f"{backend_id}|reps={decompose_reps}|opt={opt_level}|{txt}".encode(
+    payload = f"{backend_id}|reps={decompose_reps}|opt={opt_level}|seed={seed}|{txt}".encode(
         "utf-8"
     )
     return hashlib.sha256(payload).hexdigest()
@@ -185,6 +171,7 @@ class BudgetedAERunner:
         ones = 0
         shots_used = 0
         early_stop: dict[str, Any] | None = None
+        ledger = []
 
         # compile once + cache
         key = _compile_cache_key(
@@ -192,6 +179,7 @@ class BudgetedAERunner:
             backend,
             decompose_reps=self.decompose_reps,
             opt_level=self.transpile_optimization_level,
+            seed=budget.seed,
         )
 
         qc_compiled = self._compile_cache.get(key)
@@ -201,6 +189,7 @@ class BudgetedAERunner:
                 backend,
                 decompose_reps=self.decompose_reps,
                 opt_level=self.transpile_optimization_level,
+                seed=budget.seed,
             )
             self._compile_cache[key] = qc_compiled
 
@@ -216,7 +205,9 @@ class BudgetedAERunner:
             pub_result = job.result()[0]
             counts = _get_counts(pub_result)
 
-            ones += int(counts.get("1", 0))
+            entry = ledger_entry(backend.sampler, 0, s, counts)
+            ledger.append(entry)
+            ones += entry["ones"]
             shots_used += int(s)
             shots_remaining -= int(s)
             calls += 1
@@ -278,6 +269,8 @@ class BudgetedAERunner:
             "problem_metadata": dict(problem.metadata or {}),
             "backend_metadata": dict(backend.metadata or {}),
         }
+        diagnostics.update(resource_diagnostics(ledger,total_shots,per_call,max_calls,
+              "epsilon_target_met" if early_stop else ("shot_budget" if shots_remaining == 0 else "call_budget")))
         if early_stop is not None:
             diagnostics["early_stop"] = early_stop
 

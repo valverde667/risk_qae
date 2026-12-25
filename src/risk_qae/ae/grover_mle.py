@@ -10,6 +10,7 @@ from statistics import NormalDist
 from ..config import BudgetConfig
 from ..types import BackendHandle, EstimationProblemSpec
 from .results import AEResult
+from .accounting import ledger_entry, resource_diagnostics
 from ..circuits.grover import build_grover_operator
 
 
@@ -47,7 +48,7 @@ def _get_counts(pub_result: Any) -> dict[str, int]:
                 ok = False
                 break
         if ok and isinstance(obj, dict):
-            return {str(k): int(v) for k, v in obj.items()}
+            return dict(obj)
     raise TypeError(
         "Unable to extract counts from sampler result; unsupported primitives format."
     )
@@ -212,10 +213,10 @@ class GroverMLEAERunner:
             )
         obj = int(problem.objective_qubits[0])
 
-        Q = build_grover_operator(A, (obj,))
+        Q = problem.grover_operator if problem.grover_operator is not None else build_grover_operator(A, (obj,))
 
         # Scale epsilon_target from loss units to probability units (if bounds exist)
-        x_min, x_max = problem.metadata.get("bounds", (0.0, 1.0))
+        x_min, x_max = (problem.metadata or {}).get("bounds", (0.0, 1.0))
         denom = max(float(x_max) - float(x_min), 1e-12)
 
         scaled_epsilon = None
@@ -237,14 +238,17 @@ class GroverMLEAERunner:
         if self.powers is None:
             powers: list[int] = [0]
             k = 1
-            while len(powers) < max_calls:
+            # Bound automatic circuit depth; explicit user schedules remain unchanged.
+            while len(powers) < min(max_calls, 5):
                 powers.append(k)
                 k *= 2
         else:
             powers = [int(x) for x in self.powers]
-            if any(k < 0 for k in powers):
+            if not powers or any(k < 0 for k in powers):
                 raise ValueError("Grover powers must be >= 0.")
 
+        # Restrict lobe window to scheduled powers with available budget.
+        powers = powers[:min(max_calls, (total_shots + per_call - 1)//per_call)]
         # theta window settings to prevent wrong-lobe MLE for large powers
         k_max = int(max(powers)) if len(powers) else 0
         theta_halfwidth = 0.225 * math.pi / (2 * k_max + 1)  # conservative, lobe-safe
@@ -260,6 +264,7 @@ class GroverMLEAERunner:
         shots_used = 0
 
         diagnostics: dict[str, Any] = {"powers": [], "per_power": []}
+        ledger = []
 
         estimate: float | None = None
         ci: tuple[float, float] | None = None
@@ -282,7 +287,9 @@ class GroverMLEAERunner:
             job = backend.sampler.run([qc_m], shots=int(s))
             pub_result = job.result()[0]
             counts = _get_counts(pub_result)
-            ones = int(counts.get("1", 0))
+            entry = ledger_entry(backend.sampler, k, s, counts)
+            ledger.append(entry)
+            ones = entry["ones"]
 
             data.append((int(k), ones, int(s)))
 
@@ -355,6 +362,10 @@ class GroverMLEAERunner:
                 "No Grover experiments were executed (budget/calls too small)."
             )
 
+        stop_reason = ("epsilon_target_met" if "early_stop" in diagnostics else
+                       "shot_budget" if shots_remaining == 0 else
+                       "call_budget" if calls >= max_calls else "schedule_exhausted")
+        diagnostics.update(resource_diagnostics(ledger,total_shots,per_call,max_calls,stop_reason))
         return AEResult(
             estimate=float(estimate),
             ci=ci,

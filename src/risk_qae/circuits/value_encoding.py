@@ -98,7 +98,7 @@ def build_scaled_value_rotation(
         for q in zeros:
             qc.x(q)
 
-    if method != "naive_table":
+    if method not in ("naive_table", "table"):
         raise ValueError("Only method='naive_table' is supported in v0.1.")
 
     for i in range(n_states):
@@ -119,12 +119,33 @@ def build_scaled_value_rotation(
     )
 
 
+def piecewise_prefix_probabilities(probabilities, n_segments, *, active_start=0):
+    """Unweighted within-prefix mean on active suffix; inactive indices stay zero."""
+    g = np.asarray(probabilities, dtype=float)
+    N = len(g)
+    if g.ndim != 1 or N < 1 or N & (N-1) or not np.all(np.isfinite(g)) or np.any((g < 0) | (g > 1)):
+        raise ValueError("finite probability vector with power-of-two length required")
+    if n_segments < 1 or n_segments > N or n_segments & (n_segments-1):
+        raise ValueError("n_segments must be a power of two and <= number of states")
+    if not isinstance(active_start, (int, np.integer)) or not 0 <= active_start <= N:
+        raise ValueError("active_start out of range")
+    out = np.zeros_like(g)
+    width = N // n_segments
+    for start in range(0, N, width):
+        a = max(start, active_start)
+        b = start + width
+        if a < b:
+            out[a:b] = np.mean(g[a:b])
+    return out
+
+
 def build_scaled_value_rotation_piecewise_prefix(
     n_index_qubits: int,
     bin_values: Sequence[float],
     bounds: tuple[float, float],
     *,
     n_segments: int = 16,
+    active_start: int = 0,
 ) -> CircuitArtifact:
     """
     Piecewise value encoding using prefix controls on the MSBs.
@@ -132,8 +153,10 @@ def build_scaled_value_rotation_piecewise_prefix(
     This replaces the O(2^n) naive table lookup with O(n_segments * log2(n_segments))
     multi-controlled rotations, where n_segments is a power of two.
 
-    Each segment corresponds to a fixed prefix on the m = log2(n_segments) most
-    significant index bits, and uses the average g(x) over that segment.
+    Each nominal prefix uses the unweighted mean g(x) on its active indices.
+    active_start=0 preserves historical mean encoding; a strict tail/excess
+    suffix splits only the crossing prefix into disjoint dyadic controls,
+    so indices below active_start never receive positive probability.
 
     Returns a CircuitArtifact consistent with build_scaled_value_rotation().
     """
@@ -168,35 +191,42 @@ def build_scaled_value_rotation_piecewise_prefix(
     index_qubits = list(qc.qubits[:n_index_qubits])
     obj = qc.qubits[n_index_qubits]
 
-    # Controls are MSBs: highest-index qubits in Qiskit's ordering
-    controls = [index_qubits[n_index_qubits - 1 - j] for j in range(m)]
+    encoded = piecewise_prefix_probabilities(g, n_segments, active_start=active_start)
 
-    def apply_prefix_controlled_ry(theta: float, prefix: int) -> None:
-        # pattern bits for prefix, MSB-first over m bits
-        bits = [(prefix >> (m - 1 - j)) & 1 for j in range(m)]
-        zeros = [q for q, bit in zip(controls, bits) if bit == 0]
+    def apply_prefix_controlled_ry(theta, start, size):
+        # Dyadic, aligned index interval [start,start+size) corresponds to MSBs.
+        bits_free = size.bit_length()-1
+        controls = index_qubits[bits_free:]
+        zeros = [q for bit, q in enumerate(controls, start=bits_free)
+                 if ((start >> bit) & 1) == 0]
         for q in zeros:
             qc.x(q)
-
-        # Apply multi-controlled RY with m controls
-        if hasattr(qc, "mcry"):
+        if not controls:
+            qc.ry(theta, obj)
+        elif len(controls) == 1:
+            qc.cry(theta, controls[0], obj)
+        elif hasattr(qc, "mcry"):
             qc.mcry(theta, controls, obj, None, mode="noancilla")
         else:
-            gate = MCMT(RYGate(theta), num_ctrl_qubits=m, num_target_qubits=1)
-            qc.append(gate, controls + [obj])
-
+            qc.append(MCMT(RYGate(theta), len(controls), 1), controls+[obj])
         for q in zeros:
             qc.x(q)
 
-    # For each prefix segment, use average probability over indices in the segment
     for s in range(n_segments):
-        start = s * seg_size
-        end = start + seg_size
-        p = float(np.mean(g[start:end]))
-        theta = _theta_from_prob(p)
+        start = max(s*seg_size, active_start)
+        end = (s+1)*seg_size
+        if start >= end:
+            continue
+        theta = _theta_from_prob(encoded[start])
         if theta == 0.0:
             continue
-        apply_prefix_controlled_ry(theta, s)
+        while start < end:
+            remaining = end-start
+            max_size = 1 << (remaining.bit_length()-1)
+            alignment = (start & -start) if start else max_size
+            size = min(max_size, alignment)
+            apply_prefix_controlled_ry(theta, start, size)
+            start += size
 
     return CircuitArtifact(
         circuit=qc,
@@ -205,6 +235,7 @@ def build_scaled_value_rotation_piecewise_prefix(
         metadata={
             "method": "piecewise_prefix",
             "n_segments": int(n_segments),
+            "active_start": int(active_start),
             "bounds": bounds,
             "n_index_qubits": n_index_qubits,
         },

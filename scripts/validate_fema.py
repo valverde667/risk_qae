@@ -21,7 +21,7 @@ from scipy.stats import skew, kurtosis
 
 from risk_qae.config import BoundsConfig, DiscretizationConfig
 from risk_qae.discretization.histogram import HistogramDiscretizer
-from risk_qae.metrics.classical import classical_mean, classical_var, classical_tvar, classical_tvar_index_tail
+from risk_qae.metrics.classical import classical_mean, classical_var_upper_edge as classical_var, classical_tvar_upper_edge_tail as classical_tvar, classical_tvar_index_tail
 
 ROOT = Path(__file__).resolve().parents[1]
 ALPHAS = ("0.95", "0.99")

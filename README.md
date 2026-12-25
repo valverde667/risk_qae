@@ -263,3 +263,13 @@ The public-data reproduction workflow and approval gate are documented in
 It validates empirical positive building-payment severities, clipping and
 uniform-bin discretization before any quantum simulation. No source claim
 records are committed.
+
+## Phase 2A expected-shortfall correction (review branch)
+
+The canonical discrete VaR is the representative at the inverse CDF; TVaR is
+integrated expected shortfall, evaluated by one positive-excess expectation
+above the selected VaR. Historical reference functions are explicitly named.
+See [methodological changes and verification](docs/benchmarks/phase2a_methods.md)
+and [manuscript/configuration reconciliation](docs/benchmarks/phase2a_experiment_cli.md).
+Original Phase 1 numeric artifacts are preserved. Bounded simulator checks are
+not authorization for a full sweep.

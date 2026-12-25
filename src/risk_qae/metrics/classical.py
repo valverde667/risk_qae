@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Optional, Sequence
 
 import numpy as np
@@ -41,6 +42,75 @@ def classical_mean(dist: DiscretizedDistribution) -> ClassicalMeanResult:
 
 
 def classical_var(dist: DiscretizedDistribution, alpha: float) -> ClassicalVaRResult:
+    """Inverse CDF of the represented discrete loss distribution.
+
+    Return the representative value, not the upper histogram edge. For
+    empirical histograms the exact integer count ratios determine the CDF
+    boundary. For supplied PMFs, use accurately summed normalized masses.
+    Compare against the representable CDF grid without a tolerance.
+    """
+    if not (0.0 < float(alpha) < 1.0):
+        raise ValueError("alpha must be in (0,1)")
+    alpha = float(alpha)
+    p = np.asarray(dist.pmf, dtype=float)
+    values = np.asarray(dist.bin_values, dtype=float)
+    if (
+        p.ndim != 1 or p.size == 0 or values.shape != p.shape
+        or not np.all(np.isfinite(p)) or not np.all(p >= 0)
+        or not np.all(np.isfinite(values)) or np.any(values[1:] < values[:-1])
+    ):
+        raise ValueError("expected a nonnegative PMF and ordered finite bin values")
+    total = math.fsum(p)
+    if total <= 0:
+        raise ValueError("PMF must have positive mass")
+
+    if dist.counts is not None:
+        counts = np.asarray(dist.counts)
+        if counts.shape != p.shape or not np.issubdtype(counts.dtype, np.integer) or np.any(counts < 0):
+            raise ValueError("histogram counts must be nonnegative integers matching PMF")
+        cumulative = np.cumsum(counts, dtype=np.int64)
+        n = int(cumulative[-1])
+        if n <= 0 or not np.allclose(counts / n, p / total, atol=0, rtol=1e-12):
+            raise ValueError("histogram counts inconsistent with PMF")
+
+        def cdf(i: int) -> float:
+            return int(cumulative[i]) / n
+    else:
+        def cdf(i: int) -> float:
+            return math.fsum(p[: i + 1]) / total
+
+    lo, hi = 0, p.size - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if cdf(mid) >= alpha:
+            hi = mid
+        else:
+            lo = mid + 1
+
+    bracket = (float(dist.bin_edges[lo]), float(dist.bin_edges[lo + 1]))
+    return ClassicalVaRResult(alpha, float(values[lo]), lo, bracket)
+
+
+def classical_tvar(dist: DiscretizedDistribution, alpha: float) -> ClassicalTVaRResult:
+    """Integrated upper-tail quantile (Expected Shortfall), including atoms.
+
+    ES = q + E[(X-q)_+] / (1-alpha). The reported probability and numerator
+    refer to exactly the target upper tail mass, including any fractional
+    mass needed at VaR. They are not the inclusive or strict event mass.
+    """
+    vr = classical_var(dist, alpha)
+    q = vr.var
+    tail_prob = 1.0 - vr.alpha
+    p = dist.pmf
+    total = math.fsum(p)
+    excess = math.fsum(float(w) / total * max(float(x) - q, 0.0)
+                       for w, x in zip(p, dist.bin_values, strict=True))
+    tvar = q + excess / tail_prob
+    return ClassicalTVaRResult(vr.alpha, tvar, q, tail_prob, q * tail_prob + excess)
+
+
+def classical_var_upper_edge(dist: DiscretizedDistribution, alpha: float) -> ClassicalVaRResult:
+    """Historical upper-bin-edge comparator; not the inverse-CDF VaR."""
     if not (0.0 < alpha < 1.0):
         raise ValueError("alpha must be in (0,1)")
 
@@ -54,8 +124,9 @@ def classical_var(dist: DiscretizedDistribution, alpha: float) -> ClassicalVaRRe
     return ClassicalVaRResult(alpha=alpha, var=t, var_bin_index=idx, bracket=bracket)
 
 
-def classical_tvar(dist: DiscretizedDistribution, alpha: float) -> ClassicalTVaRResult:
-    var_res = classical_var(dist, alpha)
+def classical_tvar_upper_edge_tail(dist: DiscretizedDistribution, alpha: float) -> ClassicalTVaRResult:
+    """Historical edge-threshold conditional mean, including empty-tail fallback."""
+    var_res = classical_var_upper_edge(dist, alpha)
     var_t = var_res.var
 
     # Tail event uses representative values; consistent with discretization resolution.
@@ -165,7 +236,7 @@ def classical_tvar_index_tail(
     and can help diagnose inconsistencies due to using VaR as an *upper edge* while
     tail membership is checked against bin_values.
     """
-    var_res = classical_var(dist, alpha)
+    var_res = classical_var_upper_edge(dist, alpha)
     idx = var_res.var_bin_index
 
     mask = np.arange(dist.pmf.size) >= idx

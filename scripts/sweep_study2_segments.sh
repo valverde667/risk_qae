@@ -4,7 +4,7 @@
 #
 # Study 2: Segment sensitivity check (supplemental)
 #   - Fixed: n_qubits = 8
-#   - Fixed: total_shots = 50000  (replace with your N* from Study 1 if different)
+#   - Fixed: total_shots = 60000  (replace with your N* from Study 1 if different)
 #   - Segments: all powers of two from 2 up to 2^8 = 256
 #   - 40 reps per configuration
 #
@@ -12,9 +12,14 @@
 # =============================================================================
 set -euo pipefail
 
-DATA="/Users/navalverde/work/SF/qae/risk_qae/examples/policy_data.npy"
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  echo "Usage: $0 DATA.npy [OUT.csv]"
+  exit 2
+fi
+DATA="$1"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TS_RUN="$(date -u +%Y%m%dT%H%M%SZ)"
-OUT="runs/study2_segments_${TS_RUN}.csv"
+OUT="${2:-runs/study2_segments_${TS_RUN}.csv}"
 RUN_ID="study2_segments_${TS_RUN}"
 
 REPS=40
@@ -37,7 +42,7 @@ echo "============================================"
 # All powers of two from 2^1=2 up to 2^8=256
 for SEGS in 2 4 8 16 32 64 128 256; do
   echo "  SEGS=$SEGS"
-  python run_one.py \
+  "${PYTHON:-python}" "$SCRIPT_DIR/run_one.py" \
     --data      "$DATA" \
     --out       "$OUT" \
     --total_shots "$TOTAL_SHOTS" \
@@ -49,7 +54,8 @@ for SEGS in 2 4 8 16 32 64 128 256; do
     --grover_powers "$GROVER_POWERS" \
     --shots_per_call "$SHOTS_PER_CALL" \
     --max_calls "$MAX_CALLS" \
-    --seed      "$SEED"
+    --seed      "$SEED" \
+      --study study2
 done
 
 echo ""

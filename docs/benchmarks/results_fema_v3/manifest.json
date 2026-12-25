@@ -1,0 +1,27 @@
+{
+  "git_commit": "6434399ea1f1470f6a0309c48c93787a7369dd38",
+  "git_dirty": false,
+  "data_sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+  "acquisition_manifest_sha256": "b79bb46d830989a428efc565f3850395f27b4208d75d33b24f2007d38f396970",
+  "dataset": "fema_building_positive.npy",
+  "n": 2010436,
+  "alphas": [
+    "0.95",
+    "0.99"
+  ],
+  "index_qubits": [
+    6,
+    8,
+    10
+  ],
+  "seed": null,
+  "randomness": "none; full empirical sample",
+  "python": "3.12.16",
+  "packages": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8"
+  },
+  "source_code_sha256": "8b0a68d55cddf64b884f34d395d3fdc65cec625c830d4df71c0e1877ac39a9ed",
+  "quantum_executed": false
+}

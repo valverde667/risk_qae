@@ -1,0 +1,355 @@
+{
+  "source": "OpenFEMA NfipClaims v3",
+  "registry_url": "https://www.fema.gov/api/open/v1/OpenFemaDataSets?%24filter=name+eq+%27NfipClaims%27",
+  "dictionary_url": "https://www.fema.gov/api/open/v1/OpenFemaDataSetFields?%24filter=openFemaDataSet+eq+%27NfipClaims%27",
+  "registry_sha256": "450240d434a3fbb883b1088a5b21a1fa75a89b50a08434900594bd6c181d6ab3",
+  "registry_after_sha256": "1c7dbdb8a6ef7d4774368ae57fb72a0f0ec1101937f0fe7addadde52ad7865f9",
+  "dictionary_sha256": "a688abf4b108bf5304fee00bdb5cfe45c6d13ef468a96b990cda1630f106e1b0",
+  "registry_record": {
+    "identifier": "openfema-95",
+    "name": "NfipClaims",
+    "title": "NFIP Redacted Claims",
+    "description": "Congress passed the National Flood Insurance Act (NFIA), Title 42 United States Code 4001 in 1968, creating the National Flood Insurance Program (NFIP) in order to reduce future flood losses through flood hazard identification, floodplain management, and providing insurance protection. The Department of Housing and Urban Development (HUD) originally administered the program, and Congress subsequently transferred the National Flood Insurance Program  to FEMA upon its creation in 1979. FEMA and insurance companies participating in FEMA's Write Your Own (WYO) program offer flood insurance coverage for building structures as well as for contents and personal property within the building structures to eligible and insurable properties. The Write Your Own program began in 1983 with the National Flood Insurance Program operating under Part B of the National Flood Insurance Act and allows FEMA to authorize private insurance companies to issue the Standard Flood Insurance Policy (SFIP) as FEMA's fiduciary and fiscal agent. FEMA administers the flood insurance program by ensuring insurance applications are processed properly; determining correct premiums; renewing, reforming, and cancelling insurance policies; transferring policies from the seller of the property to the purchaser of the property in certain circumstances; and processing insurance claims. \n\nThe paid flood insurance premiums and claims payments for damaged property are processed through the National Flood Insurance Fund (NFIF). This fund was established by the National Flood Insurance Act of 1968 (Title 42 United States Code 4001, et seq.), and is a centralized premium revenue and fee-generated fund that supports the National Flood Insurance Program, which holds these U.S. Treasury funds. \n\nThis dataset provides details on flood insurance claims transactions. It is derived from the National Flood Insurance Program system of record, staged in the program's reporting platform and redacted to protect policy holder personally identifiable information.\n\nThe Flood Insurance Claims Manual (https://nfipservices.floodsmart.gov/insurance-manuals) provides claims guidance to Write Your Owns, vendors, adjusters, and examiners so that policyholders experience consistent and reliable service. The manual provides processes for handling claims from the notice of loss to final payment. FEMA has provided answers to Frequently Asked Questions (FAQs) to assist the public in understanding and navigating the data the National Flood Insurance Program makes available: https://www.fema.gov/sites/default/files/documents/fema_nfip-data-faqs.pdf\n\n\nThis dataset represents more than 2.7 million claims transactions. Due to the large file size we recommend using a database or programming/data management tools to visualize and manipulate the data, as Excel will not be able to process files this large without data loss. The dataset will be updated approximately monthly and will have a lag with the system of record. \n \nThis dataset is not intended to be an official federal report, and should not be considered an official federal report. \n \nFEMA's terms and conditions and citation requirements for datasets (API usage or file downloads) can be found on the OpenFEMA Terms and Conditions page: https://www.fema.gov/about/openfema/terms-conditions.\n\n\nFor answers to Frequently Asked Questions (FAQs) about the OpenFEMA program, API, and publicly available datasets, please visit: https://www.fema.gov/about/openfema/faq.\nIf you have media inquiries about this dataset, please email the FEMA Press Office at FEMA-Press-Office@fema.dhs.gov. For inquiries about FEMA's data and Open Government program, please email the OpenFEMA team at OpenFEMA@fema.dhs.gov.",
+    "webService": "https://www.fema.gov/api/open/v3/NfipClaims",
+    "dataDictionary": "https://www.fema.gov/openfema-data-page/nfip-redacted-claims-v3",
+    "keyword": [
+      "NFIP",
+      "claims",
+      "flood insurance"
+    ],
+    "modified": "2026-07-20T00:00:00.000Z",
+    "publisher": "FEMA/Resilience/Federal Insurance Directorate",
+    "contactPoint": "OpenFEMA",
+    "mbox": "openfema@fema.gov",
+    "accessLevel": "public",
+    "landingPage": "https://www.fema.gov/flood-insurance",
+    "temporal": "1970-08-31/",
+    "api": true,
+    "version": 3,
+    "bureauCode": [
+      "024:70"
+    ],
+    "programCode": [
+      "024:039"
+    ],
+    "accessLevelComment": null,
+    "license": null,
+    "spatial": null,
+    "theme": "National Flood Insurance Program",
+    "dataQuality": "true",
+    "accrualPeriodicity": "R/P1M",
+    "language": "en-US",
+    "primaryITInvestmentUII": null,
+    "references": [
+      "https://nfipservices.floodsmart.gov/manuals/jan_2015_consolidated_trrp.pdf"
+    ],
+    "issued": "2019-06-01T00:00:00.000Z",
+    "systemOfRecords": null,
+    "recordCount": 2731064,
+    "depDate": null,
+    "depApiMessage": null,
+    "depWebMessage": null,
+    "depNewURL": null,
+    "hash": "ce2836f2ae208d9537f61d53b1fae7f404df0598",
+    "lastRefresh": "2026-12-14T17:21:45.226Z",
+    "id": "e60c03f1-a12d-4188-8778-67c20ec3e441",
+    "lastDataSetRefresh": "2026-11-16T19:24:11.425Z",
+    "distribution": [
+      {
+        "format": "csv",
+        "accessURL": "https://www.fema.gov/about/reports-and-data/openfema/v3/NfipClaimsV3.csv",
+        "datasetSize": "large (500MB - 10GB)"
+      },
+      {
+        "format": "parquet",
+        "accessURL": "https://www.fema.gov/about/reports-and-data/openfema/v3/NfipClaimsV3.parquet",
+        "datasetSize": "medium (50MB - 500GB)"
+      }
+    ]
+  },
+  "retrieval_start_utc": "2026-12-25T02:31:10.873264+00:00",
+  "retrieval_end_utc": "2026-12-25T02:33:24.815554+00:00",
+  "page_size": 100000,
+  "selected_fields": [
+    "id",
+    "amountPaidOnBuildingClaim",
+    "amountPaidOnContentsClaim",
+    "totalBuildingInsuranceCoverage",
+    "totalContentsInsuranceCoverage"
+  ],
+  "pages": [
+    {
+      "skip": 0,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=0&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "6ab0ecc957aefa41bbfd8c813edd4c947da22869e4efef3b56e285a5219c418e",
+      "sha256_gzip_file": "13f7db7ec025df442960af23d6c5a719e57bfcaa4183b3154c701841854d87df",
+      "rundate": "2026-12-25T02:31:14.365Z"
+    },
+    {
+      "skip": 100000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=100000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "f2492a879804af3b7bb347952b86ec8cf90ab789925c8f0cbead8cff5cd8a129",
+      "sha256_gzip_file": "916983cadba10c5ec4e3c059c72e748c503eb88b324be862f7092cb290d27828",
+      "rundate": "2026-12-25T02:31:14.280Z"
+    },
+    {
+      "skip": 200000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=200000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "ce0eef01195e08c8084362eb5677c696f73835c412abd2ddc87a25e2818099ed",
+      "sha256_gzip_file": "1487e5c1a450953eb976f3239ac5b4b3e451bfba12486094b8aa83fd5fa6bcbe",
+      "rundate": "2026-12-25T02:31:14.283Z"
+    },
+    {
+      "skip": 300000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=300000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "0aa48e9c9707933da37df84559f2b92eae2aa5b6731117aa94191fabc25a93bc",
+      "sha256_gzip_file": "6abc5720a8149239ca80c6a033af85a4c47984dc066cb5f5cab3cb4fdd8e8e6d",
+      "rundate": "2026-12-25T02:31:14.263Z"
+    },
+    {
+      "skip": 400000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=400000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "5e1c932a0f3860daf3491402aeb1ca3722d8d607905f8268171dc24f01aef557",
+      "sha256_gzip_file": "b39480db0d4f2d2984c1f63aaebbb3a191f0046307c2f36bf06adabbbbe55d5b",
+      "rundate": "2026-12-25T02:31:30.023Z"
+    },
+    {
+      "skip": 500000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=500000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "544478f6634a69ca034fe21a75e6c0ae13673c08f830b1c777f3974a66874377",
+      "sha256_gzip_file": "b6497639e938dd44d2e56aaeddc02e61daad5a6356f8bcb853a76ca047925409",
+      "rundate": "2026-12-25T02:31:30.016Z"
+    },
+    {
+      "skip": 600000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=600000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "250fdcf88bf2af068ae1b52c29213db1a391c1a269854894fbf18ebd3173b597",
+      "sha256_gzip_file": "3db59fb883a5ae85522153cbf152d14b437742228b585ced0de98ffe095432de",
+      "rundate": "2026-12-25T02:31:32.865Z"
+    },
+    {
+      "skip": 700000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=700000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "a11c5a9216fb9f211e4614f4393e4cb5bd397eb72491225fce1e77c67f1fa539",
+      "sha256_gzip_file": "21e9ab8a7bdaa919217ed3702baae53f91ffa9b5b15b7bceb614f1e9f65338b2",
+      "rundate": "2026-12-25T02:31:32.793Z"
+    },
+    {
+      "skip": 800000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=800000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "17281109a2e14d9450c099a92e5677d508a29553e6ef4b58a7fcedd54f7e982d",
+      "sha256_gzip_file": "850ad1137ddcd2ca8a23501b7001bb25cb0ccee3792f68320cfcccd73483bba8",
+      "rundate": "2026-12-25T02:31:46.606Z"
+    },
+    {
+      "skip": 900000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=900000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "a6ad3b88f32c72417745eb551b556cfef881a512464bc3311156d29161721be9",
+      "sha256_gzip_file": "dbea860c6db9ff76e4df629c990f97fd415aaa7b74375b8d71b014c8ecb8a104",
+      "rundate": "2026-12-25T02:31:46.664Z"
+    },
+    {
+      "skip": 1000000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1000000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "ab2186c994f4b1ee0796a4ab3e690480f5ff12cafe1ace1f3b7819933eb65209",
+      "sha256_gzip_file": "32d033cfca5b2d346ff24446376eb8dcc2b67a214f3942bdc57e7d6e3781687e",
+      "rundate": "2026-12-25T02:31:56.913Z"
+    },
+    {
+      "skip": 1100000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1100000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "646320d454aaf187b54a7cccf40c6d84f1d64c6bb44172ceb4f2dbd67f2d8451",
+      "sha256_gzip_file": "c54fce9c1ce3435a7e6f50e4c2e67f558aa70e0b2bf2337dd281ac2797141195",
+      "rundate": "2026-12-25T02:31:56.834Z"
+    },
+    {
+      "skip": 1200000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1200000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "c5b0bb6e8c751e2d2ee8df7511df536f3c84bd82ef89ab64fe15ab2d76dcac05",
+      "sha256_gzip_file": "8c4eb33c38af16f97b1726a5d1ec36cb77a85aadadbee5fe49a920548720f4d2",
+      "rundate": "2026-12-25T02:32:05.436Z"
+    },
+    {
+      "skip": 1300000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1300000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "a534378eff8faab7917ee55304b377d075e5522e063c14d56ed3a2e410e02961",
+      "sha256_gzip_file": "2d96e86fb52afeec7ccd33082159e7121edfdac46496f386beff0b57f855920b",
+      "rundate": "2026-12-25T02:32:05.431Z"
+    },
+    {
+      "skip": 1400000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1400000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "523da564d6e672f466d0277f921249655ded5bae529e20fad2e6a3bf522457af",
+      "sha256_gzip_file": "693c9fb74f03e7a5dd9bf25c55bd0323590979d0a28bfc7039df1445ea7f4067",
+      "rundate": "2026-12-25T02:32:10.123Z"
+    },
+    {
+      "skip": 1500000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1500000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "4ac88ab38e15825da2717d096316ae4e0dcb3b03e5ffef2d44c14c8ad9c3bc1c",
+      "sha256_gzip_file": "262ec3730dcbe0b32a6e590e5627427358963de923219dd6d8c7fe2b8d3c8488",
+      "rundate": "2026-12-25T02:32:20.354Z"
+    },
+    {
+      "skip": 1600000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1600000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "f3c9aa94494d7744c0dc937d0f38b40c978f0cdbf2721d084a67a21223f5e3ee",
+      "sha256_gzip_file": "097159e4bb7b50390c7d0eaa686c85da08464533bfde3e4f267224a4ecdc6982",
+      "rundate": "2026-12-25T02:32:25.575Z"
+    },
+    {
+      "skip": 1700000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1700000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "29476239fdb8c1b36198c6fb5557234f263494e8136b3eb42ac7b680165a9a42",
+      "sha256_gzip_file": "eb3239378e980a0364d36346236837986c0125f4f73492452828c9f5254a7695",
+      "rundate": "2026-12-25T02:32:25.368Z"
+    },
+    {
+      "skip": 1800000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1800000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "612a07a6f416ba3586d448cde2dcff796acb20fe0471cb64377001bbd73bd29d",
+      "sha256_gzip_file": "eefbe9e9fd9e8be045d96cd24340a4f3540c676151b7d4ad8254172cc2b6bf71",
+      "rundate": "2026-12-25T02:32:30.099Z"
+    },
+    {
+      "skip": 1900000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=1900000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "ee5cad2f9aa212c60780a141046622017c8e7d0b53c5252e13065a0ef4e95b4c",
+      "sha256_gzip_file": "849c476b199c96bf073146350da1b9659fe6fd5edd2eb22e7322d5088466eaec",
+      "rundate": "2026-12-25T02:32:35.181Z"
+    },
+    {
+      "skip": 2000000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=2000000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "fb84161b9ba2e066641b85017124a466e3033f564a59d1839d336dab3d2fe8b8",
+      "sha256_gzip_file": "b628bb591cd2b2c50e9b85bed32ec384bea4bd1d8c17cdb9d62ec069f504d35a",
+      "rundate": "2026-12-25T02:32:41.670Z"
+    },
+    {
+      "skip": 2100000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=2100000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "ddaffb02079d872de33712f20ca15f306491aa5883c016f43042ab1086b91a9e",
+      "sha256_gzip_file": "e95709fdb18f1ef3fc0cf966057602151e2f190697f6db2e2780c103a90e1de5",
+      "rundate": "2026-12-25T02:32:45.583Z"
+    },
+    {
+      "skip": 2200000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=2200000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "cc4c48c3df7a564aeb76355273a278bac8f2eba9c54f40e1275f2427b2edce9c",
+      "sha256_gzip_file": "b421bd9b05ea6dbfed9b70a0a9158ce01294b707d0424e416b2515c0b8091ffd",
+      "rundate": "2026-12-25T02:32:45.629Z"
+    },
+    {
+      "skip": 2300000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=2300000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "9e84c4beae4bbf536a7f2510049346cbf846d735991430b008cd15884aaca441",
+      "sha256_gzip_file": "c840c7b5e1140f872ae534ea0c7d0f00d7ff55023d264c085282e9e77e6a6c26",
+      "rundate": "2026-12-25T02:32:51.412Z"
+    },
+    {
+      "skip": 2400000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=2400000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "5bf26571c517742bd4862f52fe8b4d9953a7612e49a660af13ca068a74e22742",
+      "sha256_gzip_file": "3fa2fab7ba7b0f90e4b844d9e15ac1433e849d38f14dd901312c389d96607e07",
+      "rundate": "2026-12-25T02:32:58.596Z"
+    },
+    {
+      "skip": 2500000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=2500000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "e4eb3421ac6cce234a92a5194ee48a1174dbd06a72676f08b7efa531d5a70be6",
+      "sha256_gzip_file": "e05cde31f93713601eb8fc074c4d64a6e320658ca331b26ca0d8b605ff33d659",
+      "rundate": "2026-12-25T02:33:06.051Z"
+    },
+    {
+      "skip": 2600000,
+      "rows": 100000,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=100000&%24skip=2600000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "1f12b24880ed2278c5ccb7e7faa2599f3fb9ec14b22e436c75d35cd1093c98c5",
+      "sha256_gzip_file": "1dc06b1ccd5a31c441740c67c8d8d82186a08d3c4ad317795f4a41ac0ddfa494",
+      "rundate": "2026-12-25T02:33:06.050Z"
+    },
+    {
+      "skip": 2700000,
+      "rows": 31064,
+      "url": "https://www.fema.gov/api/open/v3/NfipClaims?%24top=31064&%24skip=2700000&%24select=id%2CamountPaidOnBuildingClaim%2CamountPaidOnContentsClaim%2CtotalBuildingInsuranceCoverage%2CtotalContentsInsuranceCoverage&%24orderby=id+asc&%24count=true",
+      "sha256_raw_json": "2fe87e6b9e0410fddb5e84acc56e642de98f488d80af5f7d0b08acaac0fbc9bc",
+      "sha256_gzip_file": "ae2de8bbfab98e10aba4e19f91ca985189ffa43af475b0bccfeda3eb98104b09",
+      "rundate": "2026-12-25T02:33:08.520Z"
+    }
+  ],
+  "preprocessing_utc": "2026-12-25T02:33:58.072001+00:00",
+  "git_commit": "6434399ea1f1470f6a0309c48c93787a7369dd38",
+  "git_dirty": false,
+  "git_status": "clean",
+  "script_sha256": "b841fb34053c4e017282dc19e0c3c0a39548da18111444aae36529471558875f",
+  "random_seed": null,
+  "python": "3.12.16",
+  "numpy": "2.3.5",
+  "raw_count": 2731064,
+  "unique_ids": 2731064,
+  "duplicate_ids": 0,
+  "building_counts": {
+    "missing_or_nonfinite": 568575,
+    "zero": 151973,
+    "negative": 80,
+    "positive": 2010436
+  },
+  "contents_counts": {
+    "missing_or_nonfinite": 568575,
+    "zero": 1169411,
+    "negative": 47,
+    "positive": 993031
+  },
+  "building_coverage": {
+    "positive_payment_and_limit": 2010230,
+    "positive_payment_missing_or_nonpositive_limit": 206,
+    "equal_reported_coverage": 189745,
+    "above_reported_coverage": 2442
+  },
+  "contents_coverage": {
+    "positive_payment_and_limit": 985501,
+    "positive_payment_missing_or_nonpositive_limit": 7530,
+    "equal_reported_coverage": 228758,
+    "above_reported_coverage": 2441
+  },
+  "retained_positive_building": 2010436,
+  "retained_positive_building_missing_contents": 0,
+  "outputs": {
+    "fema_building_positive.npy": {
+      "sha256": "28bcac3433249ebe8fe4ee7b8f57f88f0a68393f4e648faa5f55b32ad3acf649",
+      "bytes": 16083616
+    },
+    "fema_claim_components.npz": {
+      "sha256": "74b49833593790c0780f067ec54e792a34e63afabbe9269519701886bbe81a97",
+      "bytes": 90126426
+    }
+  },
+  "acquisition_script_sha256": "04f5fcc101fabe4a57083218d45c2f359c4bc3c40695cca97bb28bb40b883fda",
+  "acquisition_script_hash_source": "explicit previously executed script hash"
+}

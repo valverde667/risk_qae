@@ -60,8 +60,7 @@ class SeededAerSampler:
     """Single simulator RNG seed stream per pipeline, not reset per stage.
 
     Default legacy mode uses a child compiler seed per call. Opt-in cache mode
-    fixes the compiler seed for each circuit structure using the pipeline
-    seed entropy; the simulator still receives a fresh child seed on every
+    fixes one compiler seed for the pipeline using its seed entropy; the simulator still receives a fresh child seed on every
     call. Compiler seed changes are explicit, never presented as bytewise
     equivalent to the legacy compilation policy.
 
@@ -73,6 +72,10 @@ class SeededAerSampler:
     def __init__(self,cfg,seed=None,default_shots=1024,options=None,
                  compile_cache_size=0,compile_cache_max_gates=250000):
         self._seed_sequence=np.random.SeedSequence(seed)
+        # Independent compiler stream: QPY is a conservative cache key, not
+        # a canonical stable cross-process encoding (synthesized gate names
+        # can vary). Never derive a reproducibility-critical seed from it.
+        self._fixed_compiler_seed=int(np.random.SeedSequence(self._seed_sequence.entropy, spawn_key=(0xC0DE,)).generate_state(1)[0])
         self._target=AerSimulator()
         self._default_shots=default_shots
         self._options=deepcopy(options)
@@ -88,10 +91,6 @@ class SeededAerSampler:
         self._cache=OrderedDict()
         self._cached_gates=0
 
-    def _compile_seed(self,key):
-        payload=f"{self._seed_sequence.entropy}|{key}".encode()
-        return int.from_bytes(hashlib.sha256(payload).digest()[:4],"big")
-
     def _cached_compile(self, pub, profile, legacy_seed):
         t0=time.perf_counter()
         try:
@@ -100,7 +99,7 @@ class SeededAerSampler:
             key=None
         profile["key_seconds"]+=time.perf_counter()-t0
         profile.setdefault("structure_keys",[]).append(key)
-        actual_seed=self._compile_seed(key) if key is not None else legacy_seed
+        actual_seed=self._fixed_compiler_seed
         if key is not None and key in self._cache:
             compiled,weight=self._cache.pop(key)
             self._cache[key]=(compiled,weight)
@@ -133,7 +132,7 @@ class SeededAerSampler:
         profile={"key_seconds":0.,"transpile_seconds":0.,"sampler_submit_seconds":0.,
                  "job_result_seconds":0.,"simulation_job_seconds":0.,
                  "cache_hits":0,"cache_misses":0,"cache_evictions":0,
-                 "seed_policy":"per_structure" if self._cache_limit else "per_call",
+                 "seed_policy":"pipeline_fixed" if self._cache_limit else "per_call",
                  "input_circuits":[_circuit_profile(c) for c in pubs]}
         self.last_call_profile=profile
         if self._cache_limit:
@@ -169,5 +168,5 @@ def get_aer_backend(cfg: BackendConfig, **kwargs) -> BackendHandle:
     return BackendHandle(sampler=sampler,estimator=estimator,backend=None,provider="aer",
                          metadata={"provider":"aer","pipeline_seed":seed,
                                    "seed_policy":"numpy SeedSequence child per sampler call",
-                                   "transpile_seed_policy":"per_structure" if cache_size else "per_call",
+                                   "transpile_seed_policy":"pipeline_fixed" if cache_size else "per_call",
                                    "compile_cache_size":cache_size})

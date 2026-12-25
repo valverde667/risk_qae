@@ -86,3 +86,18 @@ def test_simulator_stream_equal_across_cache_policies(monkeypatch):
         for s in (a,b):s.run([circuit(theta)],shots=1)
         assert a.last_call_seeds["seed_simulator"]==b.last_call_seeds["seed_simulator"]
     assert a.last_call_profile["cache_hits"]==0
+
+
+def test_fixed_pipeline_compiler_seed_independent_of_serialization(monkeypatch):
+    """QPY names/identities can differ for equivalent rebuilt gates."""
+    monkeypatch.setattr(aer,"AerSamplerV2",FakeAer)
+    a,b=sampler(size=4),sampler(size=4)
+    monkeypatch.setattr(aer,"_circuit_key",lambda qc:"key-a")
+    a.run([circuit()],shots=1)
+    first=a.last_call_seeds.copy()
+    monkeypatch.setattr(aer,"_circuit_key",lambda qc:"different-qpy-key")
+    b.run([circuit()],shots=1)
+    assert b.last_call_seeds==first
+    b.run([circuit(.4)],shots=1)
+    assert b.last_call_seeds["seed_transpiler"]==first["seed_transpiler"]
+    assert b.last_call_seeds["seed_simulator"]!=first["seed_simulator"]

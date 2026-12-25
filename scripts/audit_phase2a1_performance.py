@@ -67,6 +67,8 @@ def summarize_run(manifest):
         assert actual==r["actual_shots"]<=r["nominal_shots"]
         assert weighted==r["weighted_a_calls"]
         assert len(set(x["seed_simulator"] for x in done))==len(done)
+        if r.get("backend_metadata",{}).get("transpile_seed_policy")=="pipeline_fixed":
+            assert len(set(x["seed_transpiler"] for x in done))==1
         # Reused compiler seeds are expected under the structure-keyed cache.
         assert all(x["tvar_quantum"]>=x["var_quantum"] for x in event["rows"])
         for x,y in zip(sorted(done,key=lambda x:x["sequence"]),r["call_ledger"],strict=True):

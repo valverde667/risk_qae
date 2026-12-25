@@ -46,7 +46,7 @@ def audit(event):
     assert None not in seeds and len(set(seeds))==len(seeds)
     compiler=[x["seed_transpiler"] for x in ledger]
     assert None not in compiler
-    if r.get("backend_metadata",{}).get("transpile_seed_policy")!="per_structure":
+    if r.get("backend_metadata",{}).get("transpile_seed_policy") not in ("per_structure","pipeline_fixed"):
         assert len(set(compiler))==len(compiler)
     # Cached compilation deliberately reuses structural compiler seeds; simulator seeds remain separate.
     diagnostics=event["diagnostics"]
